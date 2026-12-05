@@ -6,6 +6,305 @@
     <title>Sistem Absensi OSIS - SMK Negeri Karangpucung</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="color-scheme" content="light">
+    <style>
+/* ===== TAMPILAN RINGAN: latar polos, kartu bersih, animasi hemat (transform/opacity saja) ===== */
+:root {
+    color-scheme: light;
+    --lg-out: cubic-bezier(.16, 1, .3, 1);
+    --lg-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+html { scroll-behavior: smooth; background: linear-gradient(180deg, #e8eefc 0%, #f4f6fc 60%, #eaf0fd 100%); }
+body { background: transparent !important; }
+* { scrollbar-width: thin; scrollbar-color: rgba(100, 116, 139, .35) transparent; }
+
+/* kartu */
+body .bg-white.rounded-3xl {
+    background-color: rgba(255, 255, 255, .92) !important;
+    border: 1px solid rgba(255, 255, 255, .95) !important;
+    box-shadow: 0 1px 2px rgba(49, 46, 129, .05), 0 16px 32px -20px rgba(49, 46, 129, .30) !important;
+}
+body .bg-white.rounded-2xl { box-shadow: 0 8px 18px -14px rgba(49, 46, 129, .3) !important; }
+body div.fixed.inset-0 .bg-white.rounded-3xl { background-color: #fff !important; box-shadow: 0 30px 60px -20px rgba(30, 27, 75, .5) !important; }
+
+/* kolom isian */
+body :is(input, textarea, select) { transition: box-shadow .35s var(--lg-out), border-color .35s var(--lg-out), transform .35s var(--lg-spring); }
+body :is(input, textarea, select):focus { outline: none; border-color: #6366f1 !important; box-shadow: 0 0 0 4px rgba(99, 102, 241, .18); transform: translateY(-1px); }
+
+/* ===== TOMBOL BIASA: lentur seperti gel ===== */
+body button {
+    transition: transform .5s var(--lg-spring), box-shadow .35s var(--lg-out), background-color .25s ease, opacity .25s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+body button:not(:disabled):hover { transform: translateY(-2px) scale(1.03); }
+body button:not(:disabled):active { transform: scale(.93, .88); transition-duration: .12s; }
+body button:disabled { cursor: not-allowed; }
+body button.lg-jelly { animation: lgJelly .7s var(--lg-spring); }
+@keyframes lgJelly { 0% { transform: scale(.93, .88); } 35% { transform: scale(1.07, .95); } 62% { transform: scale(.98, 1.04); } 100% { transform: scale(1); } }
+
+body button:is([class*="bg-emerald-6"],[class*="bg-rose-6"],[class*="bg-amber-6"],[class*="bg-blue-6"],[class*="bg-teal-6"],[class*="bg-slate-9"],[class*="bg-slate-7"]):not(:disabled) {
+    position: relative; overflow: hidden; isolation: isolate;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 60%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 10px 20px -10px var(--btn-tint, rgba(30, 41, 59, .5)) !important;
+}
+body button:is([class*="bg-emerald-6"],[class*="bg-rose-6"],[class*="bg-amber-6"],[class*="bg-blue-6"],[class*="bg-teal-6"],[class*="bg-slate-9"],[class*="bg-slate-7"]):not(:disabled)::after {
+    content: ""; position: absolute; z-index: -1; pointer-events: none; top: 0; bottom: 0; left: 0; width: 55%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .6), transparent);
+    transform: translateX(-140%) skewX(-20deg);
+}
+body button:is([class*="bg-emerald-6"],[class*="bg-rose-6"],[class*="bg-amber-6"],[class*="bg-blue-6"],[class*="bg-teal-6"],[class*="bg-slate-9"],[class*="bg-slate-7"]):not(:disabled):hover::after { animation: lgGlintOnce .9s var(--lg-out) both; }
+@keyframes lgGlintOnce { from { transform: translateX(-140%) skewX(-20deg); } to { transform: translateX(300%) skewX(-20deg); } }
+body button[class*="bg-emerald-6"] { --btn-tint: rgba(5,150,105,.65); }
+body button[class*="bg-rose-6"] { --btn-tint: rgba(225,29,72,.6); }
+body button[class*="bg-amber-6"] { --btn-tint: rgba(217,119,6,.6); }
+body button[class*="bg-blue-6"] { --btn-tint: rgba(37,99,235,.6); }
+body button[class*="bg-teal-6"] { --btn-tint: rgba(13,148,136,.6); }
+body button[class*="bg-slate-9"] { --btn-tint: rgba(15,23,42,.55); }
+body button[class*="bg-slate-7"] { --btn-tint: rgba(51,65,85,.5); }
+
+.lg-ripple { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.8), rgba(255,255,255,0) 68%); transform: translate(-50%, -50%) scale(0); animation: lgRipple .8s var(--lg-out) forwards; }
+@keyframes lgRipple { 60% { opacity: .9; } to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+
+/* kotak statistik */
+:is(#adminPage .grid-cols-5, #memberPage .grid-cols-4) > div { transition: transform .55s var(--lg-spring), box-shadow .35s var(--lg-out), border-color .3s ease; }
+:is(#adminPage .grid-cols-5, #memberPage .grid-cols-4) > div:hover { transform: translateY(-4px) scale(1.06); box-shadow: 0 12px 22px -12px rgba(49, 46, 129, .45); }
+:is(#adminPage .grid-cols-5, #memberPage .grid-cols-4) > div:active { transform: scale(.94); }
+
+/* ===== ANIMASI ===== */
+@keyframes lgFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lgRise { from { opacity: 0; transform: translate3d(0, 34px, 0) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes lgPop { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes lgPopIn { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+@keyframes lgSlide { from { opacity: 0; transform: translate3d(-18px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes lgBounce { 0% { transform: scale(.2) rotate(-14deg); opacity: 0; } 60% { transform: scale(1.22) rotate(5deg); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes lgFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes lgWave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-10deg); } 50% { transform: rotate(8deg); } }
+
+.lg-reveal { opacity: 0; transform: translate3d(0, 38px, 0) scale(.95); transition: opacity .9s var(--lg-out), transform 1.1s var(--lg-spring); }
+.lg-reveal.lg-in { opacity: 1; transform: none; }
+.lg-anim { animation: lgRise .9s var(--lg-spring) backwards; }
+
+#loginPage img, #adminPage img, #memberPage img { animation: lgFloat 5s ease-in-out infinite; }
+.lg-wave { display: inline-block; transform-origin: 70% 70%; animation: lgWave 2.4s ease-in-out 1s infinite; }
+
+/* isi kartu login muncul berurutan */
+#loginPage .flex-col > * { animation: lgRise .8s var(--lg-spring) backwards; }
+#loginPage .flex-col > :nth-child(1) { animation-delay: .10s; }
+#loginPage .flex-col > :nth-child(2) { animation-delay: .20s; }
+#loginPage .flex-col > :nth-child(3) { animation-delay: .28s; }
+#loginPage .space-y-4 > * { animation: lgRise .8s var(--lg-spring) backwards; }
+#loginPage .space-y-4 > :nth-child(1) { animation-delay: .34s; }
+#loginPage .space-y-4 > :nth-child(2) { animation-delay: .42s; }
+#loginPage .space-y-4 > :nth-child(3) { animation-delay: .50s; }
+
+#adminPendingList > div, #adminLeaderboardList > div, #memberLeaderboardList > div, #jadwalList > div, #modalContent .space-y-1 > div { animation: lgSlide .65s var(--lg-out) both; }
+#adminPendingList > div:nth-child(1) { animation-delay: 0.06s; }
+#adminPendingList > div:nth-child(2) { animation-delay: 0.12s; }
+#adminPendingList > div:nth-child(3) { animation-delay: 0.18s; }
+#adminPendingList > div:nth-child(4) { animation-delay: 0.24s; }
+#adminPendingList > div:nth-child(5) { animation-delay: 0.30s; }
+#adminPendingList > div:nth-child(6) { animation-delay: 0.36s; }
+#adminPendingList > div:nth-child(7) { animation-delay: 0.42s; }
+#adminPendingList > div:nth-child(8) { animation-delay: 0.48s; }
+#adminLeaderboardList > div:nth-child(1) { animation-delay: 0.06s; }
+#adminLeaderboardList > div:nth-child(2) { animation-delay: 0.12s; }
+#adminLeaderboardList > div:nth-child(3) { animation-delay: 0.18s; }
+#adminLeaderboardList > div:nth-child(4) { animation-delay: 0.24s; }
+#adminLeaderboardList > div:nth-child(5) { animation-delay: 0.30s; }
+#adminLeaderboardList > div:nth-child(6) { animation-delay: 0.36s; }
+#adminLeaderboardList > div:nth-child(7) { animation-delay: 0.42s; }
+#adminLeaderboardList > div:nth-child(8) { animation-delay: 0.48s; }
+#memberLeaderboardList > div:nth-child(1) { animation-delay: 0.06s; }
+#memberLeaderboardList > div:nth-child(2) { animation-delay: 0.12s; }
+#memberLeaderboardList > div:nth-child(3) { animation-delay: 0.18s; }
+#memberLeaderboardList > div:nth-child(4) { animation-delay: 0.24s; }
+#memberLeaderboardList > div:nth-child(5) { animation-delay: 0.30s; }
+#memberLeaderboardList > div:nth-child(6) { animation-delay: 0.36s; }
+#memberLeaderboardList > div:nth-child(7) { animation-delay: 0.42s; }
+#memberLeaderboardList > div:nth-child(8) { animation-delay: 0.48s; }
+#jadwalList > div:nth-child(1) { animation-delay: 0.06s; }
+#jadwalList > div:nth-child(2) { animation-delay: 0.12s; }
+#jadwalList > div:nth-child(3) { animation-delay: 0.18s; }
+#jadwalList > div:nth-child(4) { animation-delay: 0.24s; }
+#jadwalList > div:nth-child(5) { animation-delay: 0.30s; }
+#jadwalList > div:nth-child(6) { animation-delay: 0.36s; }
+#jadwalList > div:nth-child(7) { animation-delay: 0.42s; }
+#jadwalList > div:nth-child(8) { animation-delay: 0.48s; }
+#modalContent .space-y-1 > div:nth-child(1) { animation-delay: 0.06s; }
+#modalContent .space-y-1 > div:nth-child(2) { animation-delay: 0.12s; }
+#modalContent .space-y-1 > div:nth-child(3) { animation-delay: 0.18s; }
+#modalContent .space-y-1 > div:nth-child(4) { animation-delay: 0.24s; }
+#modalContent .space-y-1 > div:nth-child(5) { animation-delay: 0.30s; }
+#modalContent .space-y-1 > div:nth-child(6) { animation-delay: 0.36s; }
+#modalContent .space-y-1 > div:nth-child(7) { animation-delay: 0.42s; }
+#modalContent .space-y-1 > div:nth-child(8) { animation-delay: 0.48s; }
+#kalGrid > button { animation: lgPopIn .6s var(--lg-spring) both; }
+#kalGrid > :nth-child(1) { animation-delay: 0.014s; }
+#kalGrid > :nth-child(2) { animation-delay: 0.028s; }
+#kalGrid > :nth-child(3) { animation-delay: 0.042s; }
+#kalGrid > :nth-child(4) { animation-delay: 0.056s; }
+#kalGrid > :nth-child(5) { animation-delay: 0.070s; }
+#kalGrid > :nth-child(6) { animation-delay: 0.084s; }
+#kalGrid > :nth-child(7) { animation-delay: 0.098s; }
+#kalGrid > :nth-child(8) { animation-delay: 0.112s; }
+#kalGrid > :nth-child(9) { animation-delay: 0.126s; }
+#kalGrid > :nth-child(10) { animation-delay: 0.140s; }
+#kalGrid > :nth-child(11) { animation-delay: 0.154s; }
+#kalGrid > :nth-child(12) { animation-delay: 0.168s; }
+#kalGrid > :nth-child(13) { animation-delay: 0.182s; }
+#kalGrid > :nth-child(14) { animation-delay: 0.196s; }
+#kalGrid > :nth-child(15) { animation-delay: 0.210s; }
+#kalGrid > :nth-child(16) { animation-delay: 0.224s; }
+#kalGrid > :nth-child(17) { animation-delay: 0.238s; }
+#kalGrid > :nth-child(18) { animation-delay: 0.252s; }
+#kalGrid > :nth-child(19) { animation-delay: 0.266s; }
+#kalGrid > :nth-child(20) { animation-delay: 0.280s; }
+#kalGrid > :nth-child(21) { animation-delay: 0.294s; }
+#kalGrid > :nth-child(22) { animation-delay: 0.308s; }
+#kalGrid > :nth-child(23) { animation-delay: 0.322s; }
+#kalGrid > :nth-child(24) { animation-delay: 0.336s; }
+#kalGrid > :nth-child(25) { animation-delay: 0.350s; }
+#kalGrid > :nth-child(26) { animation-delay: 0.364s; }
+#kalGrid > :nth-child(27) { animation-delay: 0.378s; }
+#kalGrid > :nth-child(28) { animation-delay: 0.392s; }
+#kalGrid > :nth-child(29) { animation-delay: 0.406s; }
+#kalGrid > :nth-child(30) { animation-delay: 0.420s; }
+#kalGrid > :nth-child(31) { animation-delay: 0.434s; }
+#kalGrid > :nth-child(32) { animation-delay: 0.448s; }
+#kalGrid > :nth-child(33) { animation-delay: 0.462s; }
+#kalGrid > :nth-child(34) { animation-delay: 0.476s; }
+#kalGrid > :nth-child(35) { animation-delay: 0.490s; }
+#kalGrid > :nth-child(36) { animation-delay: 0.504s; }
+#kalGrid > :nth-child(37) { animation-delay: 0.518s; }
+#kalGrid > :nth-child(38) { animation-delay: 0.532s; }
+#kalGrid > :nth-child(39) { animation-delay: 0.546s; }
+#kalGrid > :nth-child(40) { animation-delay: 0.560s; }
+#kalGrid > :nth-child(41) { animation-delay: 0.574s; }
+#kalGrid > :nth-child(42) { animation-delay: 0.588s; }
+
+/* ===== POPUP: masuk & keluar halus (tanpa blur latar agar ringan) ===== */
+body div.fixed.inset-0:not(#fullCameraModal) { background-color: rgba(30, 27, 75, .42) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+#customPopup:not(.hidden) #popupIcon { animation: lgBounce .85s var(--lg-spring) .12s both; }
+@supports (transition-behavior: allow-discrete) {
+    body div.fixed.inset-0:not(#fullCameraModal) { opacity: 1; transition: opacity .4s var(--lg-out), display .4s allow-discrete; }
+    body div.fixed.inset-0.hidden:not(#fullCameraModal) { opacity: 0; }
+    body div.fixed.inset-0:not(#fullCameraModal) > div { transition: transform .7s var(--lg-spring), opacity .4s ease; }
+    body div.fixed.inset-0.hidden:not(#fullCameraModal) > div { transform: translate3d(0, 30px, 0) scale(.9); opacity: 0; }
+    @starting-style {
+        body div.fixed.inset-0:not(.hidden):not(#fullCameraModal) { opacity: 0; }
+        body div.fixed.inset-0:not(.hidden):not(#fullCameraModal) > div { transform: translate3d(0, 30px, 0) scale(.9); opacity: 0; }
+    }
+}
+@supports not (transition-behavior: allow-discrete) {
+    body div.fixed.inset-0:not(.hidden):not(#fullCameraModal) { animation: lgFade .35s ease both; }
+    body div.fixed.inset-0:not(.hidden):not(#fullCameraModal) > div { animation: lgPop .65s var(--lg-spring) both; }
+}
+#fullCameraModal:not(.hidden) { animation: lgFade .4s ease both; }
+
+/* ===== TOMBOL KACA (library liquidglass / WebGL) =====
+   Struktur: .lgw > [halo, root(bg + kaca), fb(cadangan), <button> asli di atas] */
+.lgw { position: relative; isolation: isolate; height: 72px; margin: 2px 0; }
+.lgw[data-size="lg"] { height: 78px; }
+.lgw { --a: #0a58a6; --b: #1393d6; --c: #38bdf8; --d1: rgba(250, 204, 21, .92); --d2: rgba(239, 68, 68, .85); --h: rgba(14, 165, 233, .5); }
+.lgw[data-theme="scan"][data-state="off"] { --a: #64748b; --b: #94a3b8; --c: #64748b; --d1: rgba(226, 232, 240, .8); --d2: rgba(203, 213, 225, .7); --h: rgba(100, 116, 139, .18); }
+.lgw[data-theme="scan"][data-state="wait"] { --a: #d97706; --b: #f59e0b; --c: #fb923c; --d1: rgba(255, 255, 255, .7); --d2: rgba(255, 237, 213, .75); --h: rgba(245, 158, 11, .5); }
+.lgw-halo { position: absolute; inset: -8px; z-index: -1; border-radius: 44px; pointer-events: none; background: radial-gradient(62% 90% at 50% 62%, var(--h), transparent 72%); opacity: .5; animation: lgHalo 3.6s ease-in-out infinite alternate; }
+@keyframes lgHalo { from { opacity: .35; transform: scale(.97); } to { opacity: .9; transform: scale(1.03); } }
+.lgw[data-state="off"] .lgw-halo { animation: none; }
+.lgw-root { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.lgw-bg {
+    position: absolute; inset: 0; border-radius: 36px;
+    background:
+        radial-gradient(circle at 9% 30%, var(--d1) 0 7%, transparent 8%),
+        radial-gradient(circle at 93% 72%, var(--d2) 0 8%, transparent 9%),
+        linear-gradient(100deg, var(--a), var(--b) 55%, var(--c));
+}
+.lgw-glass { position: absolute; inset: 8px; z-index: 2; border-radius: 28px; }
+.lgw-fb {
+    position: absolute; inset: 8px; z-index: 1; border-radius: 28px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .36), rgba(255, 255, 255, .1) 55%, rgba(255, 255, 255, .2));
+    border: 1px solid rgba(255, 255, 255, .65);
+    box-shadow: inset 1.5px 1.5px 2px rgba(255, 255, 255, .7), inset -1.5px -1.5px 3px rgba(255, 255, 255, .3), 0 8px 18px -8px rgba(0, 0, 0, .35);
+    transition: opacity .5s ease;
+}
+.lgw.lgw-on .lgw-fb { opacity: 0; }
+.lgw:not(.lgh):not(.lgc) > button {
+    position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; height: 100%; padding: 0 20px; border-radius: 36px; cursor: pointer;
+    font-size: 15px; font-weight: 800; letter-spacing: .01em; color: #fff !important;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .42);
+    background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important;
+}
+.lgw:not(.lgh):not(.lgc) > button::before, .lgw:not(.lgh):not(.lgc) > button::after { display: none !important; }
+.lgw:not(.lgh):not(.lgc) > button:not(:disabled):hover { transform: none; }
+.lgw:not(.lgh):not(.lgc) > button:not(:disabled):active { transform: scale(.965); transition-duration: .12s; }
+.lgw:not(.lgh):not(.lgc) > button:disabled { cursor: not-allowed; }
+.lgw:hover .lgw-halo { opacity: 1; }
+
+
+/* ===== HEADER KACA (Selamat Datang / Panel Admin) ===== */
+.lgw.lgh { height: auto; margin: 0; }
+body .lgw.lgh { background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .28); }
+.lgh > :not(.lgw-root):not(.lgw-fb):not(.lgw-rip) { position: relative; z-index: 3; }
+.lgh .lgw-root { border-radius: 24px; box-shadow: 0 18px 34px -20px rgba(10, 88, 166, .55); }
+.lgh .lgw-bg {
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 97% 7%, var(--d1) 0 6%, transparent 7%),
+        radial-gradient(circle at 3% 96%, var(--d2) 0 6%, transparent 7%),
+        linear-gradient(100deg, var(--a), var(--b) 55%, var(--c));
+}
+.lgh .lgw-glass, .lgh .lgw-fb { inset: 7px; border-radius: 17px; }
+.lgh h2 { color: #fff !important; }
+.lgh p { color: rgba(255, 255, 255, .88) !important; }
+
+/* ===== KARTU KACA (semua bagan putih) ===== */
+.lgw.lgc { height: auto; margin: 0; position: relative; }
+body .lgw.lgc { background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important; }
+.lgc > .lgw-root { z-index: -2; border-radius: 24px; box-shadow: 0 16px 32px -20px rgba(14, 100, 190, .38); }
+.lgc > .lgw-fb { z-index: -1; }
+.lgc > .lgw-root > .lgw-bg {
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at calc(100% - 11px) 7px, var(--d1) 0 21px, transparent 24px),
+        radial-gradient(circle at 11px calc(100% - 4px), var(--d2) 0 21px, transparent 24px),
+        linear-gradient(100deg, var(--a), var(--b) 55%, var(--c));
+}
+/* teks langsung di atas kartu jadi putih; kotak terang di dalamnya tetap teks gelap */
+body .lgw.lgc { color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .28); }
+:where(.lgc) [class*="bg-"] { color: #1e293b; text-shadow: none; }
+:where(.lgc) :is(input, select, textarea) { text-shadow: none; }
+body .lgc :is(.text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400):not([class*="bg-"]):not(.lgc [class*="bg-"] *) { color: rgba(255, 255, 255, .94) !important; }
+body .lgc .text-blue-600:not([class*="bg-"]):not(.lgc [class*="bg-"] *) { color: #fff !important; text-decoration: underline; }
+body .lgc .text-emerald-600:not([class*="bg-"]):not(.lgc [class*="bg-"] *) { color: #d1fae5 !important; }
+body .lgc .text-rose-600:not([class*="bg-"]):not(.lgc [class*="bg-"] *) { color: #ffe4e6 !important; }
+body .lgc .border-slate-100:not([class*="bg-"]) { border-color: rgba(255, 255, 255, .35); }
+.lgc .lgw .lgw-bg { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .6); }
+#loginPage img { background: #fff; border-radius: 22px; padding: 6px; }
+.lgc > .lgw-root > .lgw-glass, .lgc > .lgw-fb { inset: 7px; border-radius: 17px; }
+
+/* ===== ANIMASI TEKAN KACA ===== */
+.lgw-root, .lgw-fb, .lgw-rip { margin: 0 !important; }
+.lgc > .lgw-fb + *, .lgh > .lgw-fb + * { margin-top: 0 !important; }
+.lgw-rip { position: absolute; overflow: hidden; pointer-events: none; }
+.lgw:not(.lgh):not(.lgc) > .lgw-rip { inset: 8px; border-radius: 28px; z-index: 2; }
+.lgh > .lgw-rip { inset: 7px; border-radius: 17px; z-index: 2; }
+.lgc > .lgw-rip { inset: 7px; border-radius: 17px; z-index: -1; }
+.lgw-rip > b {
+    position: absolute; display: block; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 255, 255, .75) 0, rgba(255, 255, 255, .38) 34%, rgba(255, 255, 255, 0) 68%);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .6);
+    transform: translate(-50%, -50%) scale(0); animation: lgwRip .9s var(--lg-out) forwards;
+}
+@keyframes lgwRip { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 65% { opacity: .65; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+.lgw:not(.lgh):not(.lgc) > button.lg-jelly { animation: lgwJelly .7s var(--lg-spring); }
+@keyframes lgwJelly { 0% { transform: scale(.93, .86); } 32% { transform: scale(1.06, .95); } 58% { transform: scale(.985, 1.03); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    .lg-reveal { opacity: 1; transform: none; }
+}
+
+    </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col items-center justify-between p-4 font-sans">
 
@@ -15,7 +314,7 @@
         <div id="loginPage" class="bg-white p-8 rounded-3xl shadow-xl border border-slate-200">
             <div class="flex flex-col items-center mb-6">
                 <img src="https://lh3.googleusercontent.com/d/18ADwdV7-MEDMMzGr07BXvqPZvA1hHviR=s220" alt="Logo SMKNeka" class="w-20 h-20 object-contain mb-3 drop-shadow-sm">
-                <h1 class="text-2xl font-bold text-slate-900 text-center flex items-center gap-1">Selamat Datang 👋</h1>
+                <h1 class="text-2xl font-bold text-slate-900 text-center flex items-center gap-1">Selamat Datang <span class="lg-wave">👋</span></h1>
                 <p class="text-xs text-slate-500 text-center mt-1">Masuk menggunakan Nama Lengkap atau Akun Admin</p>
             </div>
 
@@ -40,15 +339,19 @@
                     </div>
                 </div>
 
-                <button type="button" onclick="handleLoginManual()" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition shadow-lg text-sm flex items-center justify-center gap-2">
-                    Masuk ke Sistem →
-                </button>
+                <div class="lgw" id="lgwLogin" data-theme="login" data-state="ready" data-size="md">
+                    <i class="lgw-halo"></i>
+                    <div class="lgw-root"><div class="lgw-bg"></div><div class="lgw-glass"></div></div>
+                    <i class="lgw-fb"></i>
+                    <button type="button" onclick="handleLoginManual()">Masuk ke Sistem →</button>
+                </div>
             </div>
         </div>
 
         <!-- 2. DASHBOARD ADMIN -->
         <div id="adminPage" class="hidden space-y-4">
-            <div class="bg-white p-5 rounded-3xl border border-slate-200 flex items-center justify-between shadow-md">
+            <div class="lgw lgh bg-white p-5 rounded-3xl border border-slate-200 flex items-center justify-between shadow-md" data-glass='{"button":true,"cornerRadius":17,"zRadius":16,"refraction":0.85,"chromAberration":0.12,"blurAmount":0.1,"edgeHighlight":0.14,"specular":0.12,"shadowOpacity":0.18,"shadowSpread":6}'>
+                <div class="lgw-root"><div class="lgw-bg"></div><div class="lgw-glass"></div></div><i class="lgw-fb"></i>
                 <div class="flex items-center space-x-3">
                     <img src="https://lh3.googleusercontent.com/d/18ADwdV7-MEDMMzGr07BXvqPZvA1hHviR=s220" class="w-12 h-12 object-contain">
                     <div>
@@ -70,9 +373,38 @@
                     <button onclick="adminResetData()" class="py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-xs transition shadow">Reset Absen</button>
                 </div>
                 <p id="adminAbsenStatusInfo" class="text-center text-xs font-semibold text-slate-600">Memuat Status Server...</p>
+                <button onclick="adminKembaliOtomatis()" class="block mx-auto text-[11px] text-blue-600 font-bold hover:underline">↺ Kembalikan ke jadwal otomatis</button>
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
                     <span class="text-slate-500">Titik Absen: <strong id="adminLokasiPreview" class="text-slate-800">memuat...</strong></span>
                     <button onclick="adminSetLokasi()" class="text-blue-600 font-bold hover:underline">Set Lokasi Saya</button>
+                </div>
+            </div>
+
+            <!-- Jadwal Pembukaan Absen (Manual) -->
+            <div class="bg-white p-5 rounded-3xl border border-slate-200 space-y-3 shadow-md">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">🗓️ Jadwal Pembukaan Absen</h3>
+                <p class="text-[10px] text-slate-500">Atur tanggal dan jam absen dibuka. Jadwal khusus menggantikan jadwal otomatis pada tanggal tersebut. Tombol Buka/Tutup manual hari ini tetap diutamakan.</p>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="col-span-2">
+                        <label class="block font-semibold text-slate-600 mb-1">Tanggal</label>
+                        <input type="date" id="jadwalTanggal" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Jam Buka</label>
+                        <input type="time" id="jadwalBuka" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Jam Tutup</label>
+                        <input type="time" id="jadwalTutup" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block font-semibold text-slate-600 mb-1">Catatan (opsional)</label>
+                        <input type="text" id="jadwalCatatan" maxlength="60" placeholder="Misal: Rapat pleno" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900">
+                    </div>
+                </div>
+                <button onclick="adminTambahJadwal()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition shadow">+ Tambah Jadwal</button>
+                <div id="jadwalList" class="space-y-2 text-xs max-h-56 overflow-y-auto">
+                    <p class="text-slate-400 text-center py-2">Memuat jadwal...</p>
                 </div>
             </div>
 
@@ -87,6 +419,28 @@
                     <div class="bg-slate-50 p-2 rounded-xl border border-slate-200"><span class="block text-[10px] text-slate-500">Total</span><span class="font-bold text-slate-900 text-sm">60</span></div>
                 </div>
                 <p class="text-[10px] text-center text-slate-400 italic">Ketuk kotak Hadir/Izin/Sakit/Alfa untuk melihat daftar &amp; Tolak ACC.</p>
+            </div>
+
+            <!-- Kalender Absensi (Admin) -->
+            <div class="bg-white p-5 rounded-3xl border border-slate-200 space-y-3 shadow-md">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">📅 Kalender Absensi</h3>
+                    <div class="flex items-center gap-1">
+                        <button onclick="kalGeser(-1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">‹</button>
+                        <span id="kalBulanLabel" class="text-xs font-bold text-slate-800 w-28 text-center">-</span>
+                        <button onclick="kalGeser(1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">›</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
+                    <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+                </div>
+                <div id="kalGrid" class="grid grid-cols-7 gap-1"></div>
+                <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-500 justify-center">
+                    <span><i class="inline-block w-2.5 h-2.5 rounded bg-emerald-300 align-middle"></i> Lengkap</span>
+                    <span><i class="inline-block w-2.5 h-2.5 rounded bg-amber-300 align-middle"></i> Sebagian</span>
+                    <span><i class="inline-block w-2.5 h-2.5 rounded bg-rose-300 align-middle"></i> Belum ada</span>
+                </div>
+                <p class="text-[10px] text-center text-slate-400 italic">Angka kecil = jumlah anggota tercatat / total. Ketuk tanggal untuk melihat daftar dan mengabsenkan anggota yang kelupaan.</p>
             </div>
 
             <!-- Pengajuan Menunggu ACC -->
@@ -117,7 +471,8 @@
 
         <!-- 3. DASHBOARD ANGGOTA -->
         <div id="memberPage" class="hidden space-y-4">
-            <div class="bg-gradient-to-r from-slate-900 to-slate-800 p-5 rounded-3xl shadow-xl flex items-center justify-between border border-slate-700 text-white">
+            <div class="lgw lgh bg-gradient-to-r from-slate-900 to-slate-800 p-5 rounded-3xl shadow-xl flex items-center justify-between border border-slate-700 text-white" data-glass='{"button":true,"cornerRadius":17,"zRadius":16,"refraction":0.85,"chromAberration":0.12,"blurAmount":0.1,"edgeHighlight":0.14,"specular":0.12,"shadowOpacity":0.18,"shadowSpread":6}'>
+                <div class="lgw-root"><div class="lgw-bg"></div><div class="lgw-glass"></div></div><i class="lgw-fb"></i>
                 <div class="flex items-center space-x-3">
                     <img src="https://lh3.googleusercontent.com/d/18ADwdV7-MEDMMzGr07BXvqPZvA1hHviR=s220" class="w-12 h-12 object-contain bg-white/10 p-1 rounded-2xl">
                     <div>
@@ -154,9 +509,12 @@
                 <div id="memberNotice" class="hidden"></div>
 
                 <!-- KLIK ABSEN -> KAMERA SCAN WAJAH -->
-                <button id="btnBukaKamera" onclick="klikAbsenBukaKamera()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-500 font-bold rounded-2xl transition shadow-lg shadow-emerald-900/20 text-sm text-white flex items-center justify-center gap-2">
-                    📸 KLIK ABSEN (SCAN WAJAH)
-                </button>
+                <div class="lgw" id="lgwScan" data-theme="scan" data-state="ready" data-size="lg">
+                    <i class="lgw-halo"></i>
+                    <div class="lgw-root"><div class="lgw-bg"></div><div class="lgw-glass"></div></div>
+                    <i class="lgw-fb"></i>
+                    <button id="btnBukaKamera" onclick="klikAbsenBukaKamera()">📸 KLIK ABSEN (SCAN WAJAH)</button>
+                </div>
 
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="bukaModalIzinSakit('Izin')" class="py-3 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-bold rounded-2xl text-xs transition">✉️ Ajukan Izin</button>
@@ -211,6 +569,10 @@
             </div>
             <div class="space-y-3 text-xs">
                 <p class="font-bold text-slate-900 text-sm" id="manualNamaTarget">-</p>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Tanggal:</label>
+                    <input type="date" id="manualTanggal" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900">
+                </div>
                 <div>
                     <label class="block font-semibold text-slate-600 mb-1">Status:</label>
                     <select id="manualStatus" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900">
@@ -5315,9 +5677,532 @@ return a / b;`,aie=`
 </script>
 
     <!-- Firebase SDK & Script Utama -->
+    <!-- LiquidGlass (liquidglass-main, WebGL) -->
+    <script>
+"use strict";(()=>{var q={blurAmount:0,refraction:.69,chromAberration:.05,edgeHighlight:.05,specular:0,fresnel:1,distortion:0,cornerRadius:65,zRadius:40,opacity:1,saturation:0,tintStrength:0,brightness:0,shadowOpacity:.3,shadowSpread:10,shadowOffsetY:1,floating:!1,button:!1,bevelMode:0},ne=6,p=20;function se(n,e){if(n.match(/^[a-z]+:\/\//i))return n;if(n.match(/^\/\//))return window.location.protocol+n;if(n.match(/^[a-z]+:/i))return n;let t=document.implementation.createHTMLDocument(),r=t.createElement("base"),i=t.createElement("a");return t.head.appendChild(r),t.body.appendChild(i),e&&(r.href=e),i.href=n,i.href}var ie=(()=>{let n=0,e=()=>`0000${(Math.random()*36**4<<0).toString(36)}`.slice(-4);return()=>(n+=1,`u${e()}${n}`)})();function y(n){let e=[];for(let t=0,r=n.length;t<r;t++)e.push(n[t]);return e}var C=null;function I(n={}){return C||(n.includeStyleProperties?(C=n.includeStyleProperties,C):(C=y(window.getComputedStyle(document.documentElement)),C))}function H(n,e){let r=(n.ownerDocument.defaultView||window).getComputedStyle(n).getPropertyValue(e);return r?parseFloat(r.replace("px","")):0}function Le(n){let e=H(n,"border-left-width"),t=H(n,"border-right-width");return n.clientWidth+e+t}function Me(n){let e=H(n,"border-top-width"),t=H(n,"border-bottom-width");return n.clientHeight+e+t}function W(n,e={}){let t=e.width||Le(n),r=e.height||Me(n);return{width:t,height:r}}function ae(){let n,e;try{e=process}catch{}let t=e&&e.env?e.env.devicePixelRatio:null;return t&&(n=parseInt(t,10),Number.isNaN(n)&&(n=1)),n||window.devicePixelRatio||1}var v=16384;function oe(n){(n.width>v||n.height>v)&&(n.width>v&&n.height>v?n.width>n.height?(n.height*=v/n.width,n.width=v):(n.width*=v/n.height,n.height=v):n.width>v?(n.height*=v/n.width,n.width=v):(n.width*=v/n.height,n.height=v))}function T(n){return new Promise((e,t)=>{let r=new Image;r.onload=()=>{r.decode().then(()=>{requestAnimationFrame(()=>e(r))})},r.onerror=t,r.crossOrigin="anonymous",r.decoding="async",r.src=n})}async function Pe(n){return Promise.resolve().then(()=>new XMLSerializer().serializeToString(n)).then(encodeURIComponent).then(e=>`data:image/svg+xml;charset=utf-8,${e}`)}async function le(n,e,t){let r="http://www.w3.org/2000/svg",i=document.createElementNS(r,"svg"),s=document.createElementNS(r,"foreignObject");return i.setAttribute("width",`${e}`),i.setAttribute("height",`${t}`),i.setAttribute("viewBox",`0 0 ${e} ${t}`),s.setAttribute("width","100%"),s.setAttribute("height","100%"),s.setAttribute("x","0"),s.setAttribute("y","0"),s.setAttribute("externalResourcesRequired","true"),i.appendChild(s),s.appendChild(n),Pe(i)}var g=(n,e)=>{if(n instanceof e)return!0;let t=Object.getPrototypeOf(n);return t===null?!1:t.constructor.name===e.name||g(t,e)};function De(n){let e=n.getPropertyValue("content");return`${n.cssText} content: '${e.replace(/'|"/g,"")}';`}function Fe(n,e){return I(e).map(t=>{let r=n.getPropertyValue(t),i=n.getPropertyPriority(t);return`${t}: ${r}${i?" !important":""};`}).join(" ")}function Ae(n,e,t,r){let i=`.${n}:${e}`,s=t.cssText?De(t):Fe(t,r);return document.createTextNode(`${i}{${s}}`)}function ce(n,e,t,r){let i=window.getComputedStyle(n,t),s=i.getPropertyValue("content");if(s===""||s==="none")return;let o=ie();try{e.className=`${e.className} ${o}`}catch{return}let a=document.createElement("style");a.appendChild(Ae(o,t,i,r)),e.appendChild(a)}function ue(n,e,t){ce(n,e,":before",t),ce(n,e,":after",t)}var he="application/font-woff",fe="image/jpeg",Ue={woff:he,woff2:he,ttf:"application/font-truetype",eot:"application/vnd.ms-fontobject",png:"image/png",jpg:fe,jpeg:fe,gif:"image/gif",tiff:"image/tiff",svg:"image/svg+xml",webp:"image/webp"};function Be(n){let e=/\.([^./]*?)$/g.exec(n);return e?e[1]:""}function R(n){let e=Be(n).toLowerCase();return Ue[e]||""}function ke(n){return n.split(/,/)[1]}function F(n){return n.search(/^(data:)/)!==-1}function V(n,e){return`data:${e};base64,${n}`}async function X(n,e,t){let r=await fetch(n,e);if(r.status===404)throw new Error(`Resource "${r.url}" not found`);let i=await r.blob();return new Promise((s,o)=>{let a=new FileReader;a.onerror=o,a.onloadend=()=>{try{s(t({res:r,result:a.result}))}catch(l){o(l)}},a.readAsDataURL(i)})}var $={};function He(n,e,t){let r=n.replace(/\?.*/,"");return t&&(r=n),/ttf|otf|eot|woff2?/i.test(r)&&(r=r.replace(/.*\//,"")),e?`[${e}]${r}`:r}async function L(n,e,t){let r=He(n,e,t.includeQueryParams);if($[r]!=null)return $[r];t.cacheBust&&(n+=(/\?/.test(n)?"&":"?")+new Date().getTime());let i;try{let s=await X(n,t.fetchRequestInit,({res:o,result:a})=>(e||(e=o.headers.get("Content-Type")||""),ke(a)));i=V(s,e)}catch(s){i=t.imagePlaceholder||"";let o=`Failed to fetch resource: ${n}`;s&&(o=typeof s=="string"?s:s.message),o&&console.warn(o)}return $[r]=i,i}async function Ie(n){let e=n.toDataURL();return e==="data:,"?n.cloneNode(!1):T(e)}async function Ge(n,e){if(n.currentSrc){let s=document.createElement("canvas"),o=s.getContext("2d");s.width=n.clientWidth,s.height=n.clientHeight,o?.drawImage(n,0,0,s.width,s.height);let a=s.toDataURL();return T(a)}let t=n.poster,r=R(t),i=await L(t,r,e);return T(i)}async function Oe(n,e){var t;try{if(!((t=n?.contentDocument)===null||t===void 0)&&t.body)return await A(n.contentDocument.body,e,!0)}catch{}return n.cloneNode(!1)}async function ze(n,e){return g(n,HTMLCanvasElement)?Ie(n):g(n,HTMLVideoElement)?Ge(n,e):g(n,HTMLIFrameElement)?Oe(n,e):n.cloneNode(de(n))}var qe=n=>n.tagName!=null&&n.tagName.toUpperCase()==="SLOT",de=n=>n.tagName!=null&&n.tagName.toUpperCase()==="SVG";async function We(n,e,t){var r,i;if(de(e))return e;let s=[];return qe(n)&&n.assignedNodes?s=y(n.assignedNodes()):g(n,HTMLIFrameElement)&&(!((r=n.contentDocument)===null||r===void 0)&&r.body)?s=y(n.contentDocument.body.childNodes):s=y(((i=n.shadowRoot)!==null&&i!==void 0?i:n).childNodes),s.length===0||g(n,HTMLVideoElement)||await s.reduce((o,a)=>o.then(()=>A(a,t)).then(l=>{l&&e.appendChild(l)}),Promise.resolve()),e}function $e(n,e,t){let r=e.style;if(!r)return;let i=window.getComputedStyle(n);i.cssText?(r.cssText=i.cssText,r.transformOrigin=i.transformOrigin):I(t).forEach(s=>{let o=i.getPropertyValue(s);g(n,HTMLIFrameElement)&&s==="display"&&o==="inline"&&(o="block"),s==="d"&&e.getAttribute("d")&&(o=`path(${e.getAttribute("d")})`),r.setProperty(s,o,i.getPropertyPriority(s))})}function Ve(n,e){g(n,HTMLTextAreaElement)&&(e.innerHTML=n.value),g(n,HTMLInputElement)&&e.setAttribute("value",n.value)}function Xe(n,e){if(g(n,HTMLSelectElement)){let r=Array.from(e.children).find(i=>n.value===i.getAttribute("value"));r&&r.setAttribute("selected","")}}function Ne(n,e,t){return g(e,Element)&&($e(n,e,t),ue(n,e,t),Ve(n,e),Xe(n,e)),e}async function Ye(n,e){let t=n.querySelectorAll?n.querySelectorAll("use"):[];if(t.length===0)return n;let r={};for(let s=0;s<t.length;s++){let a=t[s].getAttribute("xlink:href");if(a){let l=n.querySelector(a),c=document.querySelector(a);!l&&c&&!r[a]&&(r[a]=await A(c,e,!0))}}let i=Object.values(r);if(i.length){let s="http://www.w3.org/1999/xhtml",o=document.createElementNS(s,"svg");o.setAttribute("xmlns",s),o.style.position="absolute",o.style.width="0",o.style.height="0",o.style.overflow="hidden",o.style.display="none";let a=document.createElementNS(s,"defs");o.appendChild(a);for(let l=0;l<i.length;l++)a.appendChild(i[l]);n.appendChild(o)}return n}async function A(n,e,t){return!t&&e.filter&&!e.filter(n)?null:Promise.resolve(n).then(r=>ze(r,e)).then(r=>We(n,r,e)).then(r=>Ne(n,r,e)).then(r=>Ye(r,e))}var me=/url\((['"]?)([^'"]+?)\1\)/g,je=/url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g,Ke=/src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g;function Qe(n){let e=n.replace(/([.*+?^${}()|\[\]\/\\])/g,"\\$1");return new RegExp(`(url\\(['"]?)(${e})(['"]?\\))`,"g")}function Je(n){let e=[];return n.replace(me,(t,r,i)=>(e.push(i),t)),e.filter(t=>!F(t))}async function Ze(n,e,t,r,i){try{let s=t?se(e,t):e,o=R(e),a;if(i){let l=await i(s);a=V(l,o)}else a=await L(s,o,r);return n.replace(Qe(e),`$1${a}$3`)}catch{}return n}function et(n,{preferredFontFormat:e}){return e?n.replace(Ke,t=>{for(;;){let[r,,i]=je.exec(t)||[];if(!i)return"";if(i===e)return`src: ${r};`}}):n}function N(n){return n.search(me)!==-1}async function G(n,e,t){if(!N(n))return n;let r=et(n,t);return Je(r).reduce((s,o)=>s.then(a=>Ze(a,o,e,t)),Promise.resolve(r))}async function M(n,e,t){var r;let i=(r=e.style)===null||r===void 0?void 0:r.getPropertyValue(n);if(i){let s=await G(i,null,t);return e.style.setProperty(n,s,e.style.getPropertyPriority(n)),!0}return!1}async function tt(n,e){await M("background",n,e)||await M("background-image",n,e),await M("mask",n,e)||await M("-webkit-mask",n,e)||await M("mask-image",n,e)||await M("-webkit-mask-image",n,e)}async function rt(n,e){let t=g(n,HTMLImageElement);if(!(t&&!F(n.src))&&!(g(n,SVGImageElement)&&!F(n.href.baseVal)))return;let r=t?n.src:n.href.baseVal,i=await L(r,R(r),e);await new Promise((s,o)=>{n.onload=s,n.onerror=e.onImageErrorHandler?(...l)=>{try{s(e.onImageErrorHandler(...l))}catch(c){o(c)}}:o;let a=n;a.decode&&(a.decode=s),a.loading==="lazy"&&(a.loading="eager"),t?(n.srcset="",n.src=i):n.href.baseVal=i})}async function nt(n,e){let r=y(n.childNodes).map(i=>Y(i,e));await Promise.all(r).then(()=>n)}async function Y(n,e){g(n,Element)&&(await tt(n,e),await rt(n,e),await nt(n,e))}function ge(n,e){let{style:t}=n;e.backgroundColor&&(t.backgroundColor=e.backgroundColor),e.width&&(t.width=`${e.width}px`),e.height&&(t.height=`${e.height}px`);let r=e.style;return r!=null&&Object.keys(r).forEach(i=>{t[i]=r[i]}),n}var pe={};async function _e(n){let e=pe[n];if(e!=null)return e;let r=await(await fetch(n)).text();return e={url:n,cssText:r},pe[n]=e,e}async function ve(n,e){let t=n.cssText,r=/url\(["']?([^"')]+)["']?\)/g,s=(t.match(/url\([^)]+\)/g)||[]).map(async o=>{let a=o.replace(r,"$1");return a.startsWith("https://")||(a=new URL(a,n.url).href),X(a,e.fetchRequestInit,({result:l})=>(t=t.replace(o,`url(${l})`),[o,l]))});return Promise.all(s).then(()=>t)}function be(n){if(n==null)return[];let e=[],t=/(\/\*[\s\S]*?\*\/)/gi,r=n.replace(t,""),i=new RegExp("((@.*?keyframes [\\s\\S]*?){([\\s\\S]*?}\\s*?)})","gi");for(;;){let l=i.exec(r);if(l===null)break;e.push(l[0])}r=r.replace(i,"");let s=/@import[\s\S]*?url\([^)]*\)[\s\S]*?;/gi,o="((\\s*?(?:\\/\\*[\\s\\S]*?\\*\\/)?\\s*?@media[\\s\\S]*?){([\\s\\S]*?)}\\s*?})|(([\\s\\S]*?){([\\s\\S]*?)})",a=new RegExp(o,"gi");for(;;){let l=s.exec(r);if(l===null){if(l=a.exec(r),l===null)break;s.lastIndex=a.lastIndex}else a.lastIndex=s.lastIndex;e.push(l[0])}return e}async function st(n,e){let t=[],r=[];return n.forEach(i=>{if("cssRules"in i)try{y(i.cssRules||[]).forEach((s,o)=>{if(s.type===CSSRule.IMPORT_RULE){let a=o+1,l=s.href,c=_e(l).then(u=>ve(u,e)).then(u=>be(u).forEach(f=>{try{i.insertRule(f,f.startsWith("@import")?a+=1:i.cssRules.length)}catch(d){console.error("Error inserting rule from remote css",{rule:f,error:d})}})).catch(u=>{console.error("Error loading remote css",u.toString())});r.push(c)}})}catch(s){let o=n.find(a=>a.href==null)||document.styleSheets[0];i.href!=null&&r.push(_e(i.href).then(a=>ve(a,e)).then(a=>be(a).forEach(l=>{o.insertRule(l,o.cssRules.length)})).catch(a=>{console.error("Error loading remote stylesheet",a)})),console.error("Error inlining remote css file",s)}}),Promise.all(r).then(()=>(n.forEach(i=>{if("cssRules"in i)try{y(i.cssRules||[]).forEach(s=>{t.push(s)})}catch(s){console.error(`Error while reading CSS rules from ${i.href}`,s)}}),t))}function it(n){return n.filter(e=>e.type===CSSRule.FONT_FACE_RULE).filter(e=>N(e.style.getPropertyValue("src")))}async function at(n,e){if(n.ownerDocument==null)throw new Error("Provided element is not within a Document");let t=y(n.ownerDocument.styleSheets),r=await st(t,e);return it(r)}function ye(n){return n.trim().replace(/["']/g,"")}function ot(n){let e=new Set;function t(r){(r.style.fontFamily||getComputedStyle(r).fontFamily).split(",").forEach(s=>{e.add(ye(s))}),Array.from(r.children).forEach(s=>{s instanceof HTMLElement&&t(s)})}return t(n),e}async function xe(n,e){let t=await at(n,e),r=ot(n);return(await Promise.all(t.filter(s=>r.has(ye(s.style.fontFamily))).map(s=>{let o=s.parentStyleSheet?s.parentStyleSheet.href:null;return G(s.cssText,o,e)}))).join(`
+`)}async function we(n,e){let t=e.fontEmbedCSS!=null?e.fontEmbedCSS:e.skipFonts?null:await xe(n,e);if(t){let r=document.createElement("style"),i=document.createTextNode(t);r.appendChild(i),n.firstChild?n.insertBefore(r,n.firstChild):n.appendChild(r)}}async function lt(n,e={}){let{width:t,height:r}=W(n,e),i=await A(n,e,!0);return await we(i,e),await Y(i,e),ge(i,e),await le(i,t,r)}async function j(n,e={}){let{width:t,height:r}=W(n,e),i=await lt(n,e),s=await T(i),o=document.createElement("canvas"),a=o.getContext("2d"),l=e.pixelRatio||ae(),c=e.canvasWidth||t,u=e.canvasHeight||r;return o.width=c*l,o.height=u*l,e.skipAutoScale||oe(o),o.style.width=`${c}`,o.style.height=`${u}`,e.backgroundColor&&(a.fillStyle=e.backgroundColor,a.fillRect(0,0,o.width,o.height)),a.drawImage(s,0,0,o.width,o.height),o}var K=null;function Se(n){let e=n.match(/font-family\s*:\s*(['"]?)([^;'"]+)\1/i);return e?e[2].trim():""}function ct(n){let e=n.match(/font-weight\s*:\s*([^;]+)/i);return e?e[1].trim():"400"}function ut(n){let e=n.match(/font-style\s*:\s*([^;]+)/i);return e?e[1].trim():"normal"}function ht(n){let e=n.match(/unicode-range\s*:\s*([^;]+)/i);if(!e)return null;let t=[];for(let r of e[1].split(",")){let s=r.trim().match(/U\+([0-9A-Fa-f]+)(?:-([0-9A-Fa-f]+))?/);if(!s)continue;let o=parseInt(s[1],16),a=s[2]?parseInt(s[2],16):o;t.push([o,a])}return t.length>0?t:null}function ft(n,e){let t=n.split(/\s+/).map(Number),r=Number(e)||400;return t.length>=2?r>=t[0]&&r<=t[1]:t[0]===r}function dt(n,e){for(let t=0;t<n.length;t++){let r=n.codePointAt(t);for(let[i,s]of e)if(r>=i&&r<=s)return!0;r>65535&&t++}return!1}function mt(n){let e=new Map,t=[];function r(i){if(i.nodeType===3){let s=i.textContent||"";if(s.trim()==="")return;let o=i.parentElement;if(!o)return;let a=getComputedStyle(o),l=a.fontWeight,c=a.fontStyle;for(let u of a.fontFamily.split(",")){let f=u.replace(/['"]/g,"").trim().toLowerCase(),d=`${f}|${l}|${c}`,h=e.get(d);h!==void 0?t[h].text+=s:(e.set(d,t.length),t.push({family:f,weight:l,style:c,text:s}))}}else if(i.nodeType===1){let s=i;for(let o=0;o<s.childNodes.length;o++)r(s.childNodes[o])}}return r(n),t}function gt(n,e){let t=mt(e);return t.length===0?[]:n.filter(r=>{let i=t.filter(s=>s.family!==r.family?!1:(r.style===s.style||r.style==="normal"&&s.style==="normal")&&ft(r.weight,s.weight));return!(i.length===0||r.unicodeRanges&&!i.some(o=>o.text.length>0&&dt(o.text,r.unicodeRanges)))})}async function pt(n){try{let e=await fetch(n);if(!e.ok)return null;let t=await e.blob();return new Promise((r,i)=>{let s=new FileReader;s.onload=()=>r(s.result),s.onerror=i,s.readAsDataURL(t)})}catch{return null}}async function _t(){let n=[],e=Array.from(document.querySelectorAll('link[rel="stylesheet"]'));for(let s of e)if(s.href)try{let o=await fetch(s.href,{cache:"force-cache"});if(!o.ok)continue;let a=await o.text(),l=new CSSStyleSheet;await l.replace(a);for(let c of l.cssRules)c.type===CSSRule.FONT_FACE_RULE&&n.push(c.cssText)}catch{}for(let s of Array.from(document.styleSheets))if(!s.href)try{for(let o of Array.from(s.cssRules||[]))o.type===CSSRule.FONT_FACE_RULE&&n.push(o.cssText)}catch{}let t=new Set;if(document.fonts)for(let s of document.fonts)s.status==="loaded"&&t.add(s.family.replace(/['"]/g,"").trim().toLowerCase());let r=t.size>0?n.filter(s=>t.has(Se(s).toLowerCase())):n;return await Promise.all(r.map(async s=>{let o=/url\(\s*['"]?([^'")\s]+)['"]?\s*\)/g,a=Array.from(s.matchAll(o)),l=s;for(let c of a){let u=c[1];if(u.startsWith("data:"))continue;let f=await pt(u);f&&(l=l.replace(c[0],`url(${f})`))}return{css:l,family:Se(s).toLowerCase(),weight:ct(s),style:ut(s),unicodeRanges:ht(s)}}))}var O=class{constructor(e){this._capturing=new Set;this.onCacheUpdate=null;this._fontBlocks=[];this.root=e,this.cache=new Map,this.dpr=1}async prefetchFontEmbedCSS(){K||(K=_t()),this._fontBlocks=await K}fontEmbedCSSForElement(e){return this._fontBlocks.length===0?"":gt(this._fontBlocks,e).map(r=>r.css).join(`
+`)}resize(e=1){this.dpr=e,this.cache.clear()}async captureElement(e,t=!1){let r=e.getBoundingClientRect(),i=r.width,s=r.height,o=Math.round(i*this.dpr),a=Math.round(s*this.dpr);if(o<=0||a<=0){this.cache.delete(e);return}let l=this.cache.get(e),c=!!l&&l.canvas.width>0&&l.canvas.height>0&&Math.abs(l.w-o)<.5&&Math.abs(l.h-a)<.5;if(!(!t&&c)&&!this._capturing.has(e)&&e.tagName!=="CANVAS"){this._capturing.add(e);try{await this._captureWithHtmlToImage(e,o,a,i,s)}finally{this._capturing.delete(e)}}}drawCachedElement(e,t,r,i,s,o){let a=this.cache.get(e);return a?a.canvas.width<=0||a.canvas.height<=0?(this.cache.delete(e),!1):(t.drawImage(a.canvas,r,i,s,o),!0):!1}async captureToCanvas(e,t,r,i=null){if(t<=0||r<=0)return null;let s=i&&i.length?new Set(i):null;try{return await j(e,{width:t,height:r,pixelRatio:this.dpr,backgroundColor:void 0,fontEmbedCSS:this.fontEmbedCSSForElement(e),filter:s?a=>!s.has(a):void 0,style:{position:"static",top:"auto",left:"auto",right:"auto",bottom:"auto",transform:"none",margin:"0"}})}catch(o){return console.warn("LiquidGlass: captureToCanvas failed for element:",e,o),null}}invalidateCache(e){this.cache.delete(e)}destroy(){this.cache.clear()}async _captureWithHtmlToImage(e,t,r,i,s){if(!(i<=0||s<=0||t<=0||r<=0))try{let o=await j(e,{width:i,height:s,pixelRatio:this.dpr,fontEmbedCSS:this.fontEmbedCSSForElement(e)});this.cache.set(e,{canvas:o,w:t,h:r}),this.onCacheUpdate?.(e)}catch(o){console.warn("LiquidGlass: html-to-image capture failed for element:",e,o)}}};var Q=`
+attribute vec2 a_pos;
+varying vec2 v_uv;
+void main() {
+	v_uv = a_pos * 0.5 + 0.5;
+	gl_Position = vec4(a_pos, 0.0, 1.0);
+}`,Ee=`
+precision mediump float;
+uniform sampler2D u_tex;
+uniform vec2 u_scale;
+uniform vec2 u_offset;
+varying vec2 v_uv;
+void main() {
+	gl_FragColor = texture2D(u_tex, v_uv * u_scale + u_offset);
+}`,Ce=`
+precision mediump float;
+uniform sampler2D u_tex;
+uniform vec2 u_dir;
+varying vec2 v_uv;
+void main() {
+	vec4 s  = texture2D(u_tex, v_uv) * 0.227027;
+	s += texture2D(u_tex, v_uv + u_dir * 1.0) * 0.194594;
+	s += texture2D(u_tex, v_uv - u_dir * 1.0) * 0.194594;
+	s += texture2D(u_tex, v_uv + u_dir * 2.0) * 0.121622;
+	s += texture2D(u_tex, v_uv - u_dir * 2.0) * 0.121622;
+	s += texture2D(u_tex, v_uv + u_dir * 3.0) * 0.054054;
+	s += texture2D(u_tex, v_uv - u_dir * 3.0) * 0.054054;
+	s += texture2D(u_tex, v_uv + u_dir * 4.0) * 0.016216;
+	s += texture2D(u_tex, v_uv - u_dir * 4.0) * 0.016216;
+	gl_FragColor = s;
+}`,Te=`
+attribute vec2 a_pos;
+uniform vec2 u_center;   // panel centre in root-pixel coords (top-left origin)
+uniform vec2 u_size;     // panel size in px
+uniform vec2 u_res;      // root element size in px
+uniform float u_pad;     // shadow padding in px
+varying vec2 v_localPx;
+varying vec2 v_screenUV;
+
+void main() {
+	vec2 total = u_size + vec2(u_pad * 2.0);
+	v_localPx = a_pos * total;                       // px from panel centre
+	vec2 px = u_center + a_pos * total;              // screen px (DOM)
+	v_screenUV = vec2(px.x / u_res.x, 1.0 - px.y / u_res.y);
+	vec2 ndc = (px / u_res) * 2.0 - 1.0;
+	ndc.y = -ndc.y;
+	gl_Position = vec4(ndc, 0.0, 1.0);
+}`,Re=`
+precision highp float;
+
+uniform sampler2D u_bgTex;
+uniform sampler2D u_blurTex;
+uniform vec2 u_size;           // panel px
+uniform float u_radius;        // corner radius px
+uniform vec2 u_res;
+
+uniform float u_refract;
+uniform float u_chroma;
+uniform float u_edgeHL;
+uniform float u_spec;
+uniform float u_fresnel;
+uniform float u_distort;
+uniform float u_alpha;
+uniform float u_sat;
+uniform float u_tint;
+uniform float u_zRadius;
+uniform float u_brightness;
+uniform float u_shadowAlpha;
+uniform float u_shadowSpread;
+uniform float u_shadowOffY;
+uniform float u_bevelMode;
+
+varying vec2 v_localPx;
+varying vec2 v_screenUV;
+
+// Rounded-rect signed distance
+float rrSDF(vec2 p, vec2 b, float r) {
+	vec2 q = abs(p) - b + vec2(r);
+	return min(max(q.x, q.y), 0.0) + length(max(q, vec2(0.0))) - r;
+}
+
+// Bevel height field.
+// Both modes use the same half-circle profile (smooth peak at centre,
+// steep at edges).  The difference is in the refraction model:
+//   mode 0 = biconvex pill \u2014 light refracts at both surfaces (entry + exit).
+//   mode 1 = dome (plano-convex) \u2014 flat bottom, so only exit refraction.
+// d = distance inside from edge (-sdf), zR = z-radius of the bevel.
+float bevelHeight(float d, float zR) {
+	if (d <= 0.0) return 0.0;
+	if (d >= zR) return zR;
+	return sqrt(d * (2.0 * zR - d));
+}
+
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+void main() {
+	vec2 half_ = u_size * 0.5;
+	float r = min(u_radius, min(half_.x, half_.y));
+	float sdf = rrSDF(v_localPx, half_, r);
+
+	// \u2500\u2500 Shadow (outside panel, offset by shadowOffY) \u2500\u2500
+	if (sdf > 0.0) {
+		float sdfShadow = rrSDF(v_localPx - vec2(0.0, u_shadowOffY), half_, r);
+		float d = max(sdfShadow - 1.0, 0.0);
+		float spread = max(u_shadowSpread, 1.0);
+		float falloff = 1.0 / (spread * spread);
+		float outerShadow = exp(-d * d * falloff) * 0.65;
+		float contactShadow = exp(-d * 0.08 / max(spread * 0.04, 0.01)) * 0.35;
+		float shadow = (outerShadow + contactShadow) * u_shadowAlpha;
+		gl_FragColor = vec4(0.0, 0.0, 0.0, shadow);
+		return;
+	}
+
+	// \u2500\u2500 Anti-aliased mask \u2500\u2500
+	float mask = 1.0 - smoothstep(-1.5, 0.5, sdf);
+
+	float maxD = min(half_.x, half_.y);
+	float inside = -sdf;
+	float edge = smoothstep(maxD * 0.35, 0.0, inside);
+
+	// \u2500\u2500 Surface normal (top surface) via bevel height field \u2500\u2500
+	float zR = u_zRadius;
+	float e = 2.0;
+	float dC = inside;
+	float dR = -rrSDF(v_localPx + vec2(e, 0.0), half_, r);
+	float dL = -rrSDF(v_localPx - vec2(e, 0.0), half_, r);
+	float dU = -rrSDF(v_localPx + vec2(0.0, e), half_, r);
+	float dD = -rrSDF(v_localPx - vec2(0.0, e), half_, r);
+	float hC = bevelHeight(dC, zR);
+	float hR = bevelHeight(dR, zR);
+	float hL = bevelHeight(dL, zR);
+	float hU = bevelHeight(dU, zR);
+	float hD = bevelHeight(dD, zR);
+	vec2 hGrad = vec2(hR - hL, hU - hD) / (2.0 * e);
+	vec3 N = normalize(vec3(-hGrad, 1.0));
+
+	float depth = smoothstep(0.0, zR, inside);
+
+	// \u2500\u2500 Refraction \u2500\u2500
+	vec2 pxToUV = vec2(1.0, -1.0) / u_res;
+	float ior = 1.5;
+	float refrPow = 1.0 - 1.0 / ior;
+	float thickness = hC * 2.0;
+	float thickNorm = thickness / max(zR * 2.0, 1.0);
+	vec2 refrPx;
+	if (u_bevelMode < 0.5) {
+		// Biconvex: physically-based dual-surface refraction
+		vec2 exitRefr = hGrad * refrPow;
+		vec2 entryRefr = hGrad * refrPow;
+		vec2 throughRefr = entryRefr * thickNorm * 0.5;
+		refrPx = (exitRefr + entryRefr + throughRefr) * u_refract * 30.0;
+		vec2 centerDir = -v_localPx / max(half_, vec2(1.0));
+		refrPx += centerDir * u_refract * 4.0 * depth;
+	} else {
+		// Dome (plano-convex): uniform magnification by contracting UV toward center.
+		// Each pixel samples from closer to center \u2192 content appears larger.
+		refrPx = -v_localPx * u_refract * depth * 0.35;
+	}
+	vec2 refr = refrPx * pxToUV;
+
+	// \u2500\u2500 Micro-distortion noise \u2500\u2500
+	vec2 ns = v_localPx * 0.08;
+	vec2 absPxToUV = vec2(1.0) / u_res;
+	vec2 micro = (vec2(hash(ns), hash(ns + vec2(37.0))) - 0.5) * u_distort * 4.0 * absPxToUV;
+
+	// \u2500\u2500 Chromatic aberration \u2500\u2500
+	float caS = u_chroma * 18.0 * (edge * 0.7 + 0.3) * 2.0;
+	vec2 caD = N.xy * caS * pxToUV;
+	vec2 base = v_screenUV + refr + micro;
+
+	vec3 sharp = vec3(
+		texture2D(u_bgTex,  base + caD).r,
+		texture2D(u_bgTex,  base).g,
+		texture2D(u_bgTex,  base - caD).b
+	);
+	vec3 blur = vec3(
+		texture2D(u_blurTex, base + caD).r,
+		texture2D(u_blurTex, base).g,
+		texture2D(u_blurTex, base - caD).b
+	);
+	// \u2500\u2500 Edge-weighted blur mix \u2500\u2500
+	// Centre of the panel uses the blurred sample; the rim blends
+	// toward the sharp sample so refraction edges stay crisp.
+	float edgeMix = (1.0 - edge * 0.15);
+	vec3 col = mix(sharp, blur, edgeMix);
+
+	// \u2500\u2500 Brightness \u2500\u2500
+	col *= 1.0 + u_brightness;
+
+	// \u2500\u2500 Saturation \u2500\u2500
+	float lum = dot(col, vec3(0.299, 0.587, 0.114));
+	col = mix(vec3(lum), col, 1.0 + u_sat);
+
+	// \u2500\u2500 Cool glass tint \u2500\u2500
+	col = mix(col, col * vec3(0.92, 0.95, 1.05), u_tint);
+	col *= 1.0 + 0.06 * depth;
+
+	// \u2500\u2500 Fresnel \u2500\u2500
+	float fres = pow(1.0 - abs(N.z), 4.0) * u_fresnel;
+
+	// \u2500\u2500 Specular highlights (multi-light Blinn-Phong) \u2500\u2500
+	vec3 V = vec3(0.0, 0.0, 1.0);
+	vec3 L1 = normalize(vec3(0.4, 0.7, 1.0));
+	vec3 H1 = normalize(L1 + V);
+	float sp1 = pow(max(dot(N, H1), 0.0), 90.0);
+	vec3 L2 = normalize(vec3(-0.3, -0.5, 1.0));
+	vec3 H2 = normalize(L2 + V);
+	float sp2 = pow(max(dot(N, H2), 0.0), 50.0) * 0.3;
+	vec3 L3 = normalize(vec3(0.1, 0.3, 1.0));
+	float spB = pow(max(dot(N, L3), 0.0), 6.0) * 0.1;
+	vec3 L4 = normalize(vec3(0.0, 0.9, 0.4));
+	vec3 H4 = normalize(L4 + V);
+	float sp4 = pow(max(dot(N, H4), 0.0), 120.0) * 0.6;
+	float totalSpec = (sp1 + sp2 + spB + sp4) * u_spec;
+
+	// \u2500\u2500 Inner border / stroke highlight \u2500\u2500
+	float borderWidth = 1.5;
+	float innerStroke = smoothstep(-borderWidth - 1.0, -borderWidth, sdf)
+	                  * (1.0 - smoothstep(-1.0, 0.0, sdf));
+	float topBias = 0.5 + 0.5 * (-v_localPx.y / half_.y);
+	innerStroke *= (0.4 + 0.6 * topBias);
+
+	// \u2500\u2500 Edge highlight & inner glow \u2500\u2500
+	float rim = edge * u_edgeHL * 0.22;
+	float innerGlow = smoothstep(5.0, 0.0, -sdf) * u_edgeHL * 0.15;
+
+	// \u2500\u2500 Environment-like reflection (fake) \u2500\u2500
+	float envRefl = (N.y * 0.5 + 0.5) * fres * 0.08;
+
+	// \u2500\u2500 Composite \u2500\u2500
+	vec3 fin = col;
+	fin += vec3(totalSpec);
+	fin += vec3(rim + innerGlow);
+	fin += vec3(innerStroke * u_edgeHL * 0.55);
+	fin += vec3(envRefl);
+	fin = mix(fin, vec3(1.0), fres * 0.2);
+
+	gl_FragColor = vec4(fin, mask * u_alpha);
+}`;var z=class{constructor(){this.fboCache=new Map;this.activeFBOs=null;this.bgTex=null;this.width=0;this.height=0;this.contextLost=!1;this.canvas=document.createElement("canvas"),this.canvas.style.display="none",document.body.appendChild(this.canvas),this.cropCanvas=document.createElement("canvas"),this.cropCtx=this.cropCanvas.getContext("2d");let e=this.canvas.getContext("webgl",{alpha:!0,premultipliedAlpha:!1,antialias:!1,preserveDrawingBuffer:!0});if(!e)throw new Error("LiquidGlass: WebGL is not supported in this browser.");this.gl=e,this._initPrograms(),this._initBuffers(),this._onContextLost=t=>{t.preventDefault(),this.contextLost=!0,console.warn("LiquidGlass: WebGL context lost.")},this._onContextRestored=()=>{console.info("LiquidGlass: WebGL context restored \u2014 reinitialising."),this.contextLost=!1,this._initPrograms(),this._initBuffers();for(let t of this.fboCache.values())this._freeFBOSet(t);this.fboCache.clear(),this.activeFBOs=null,this.bgTex=null},this.canvas.addEventListener("webglcontextlost",this._onContextLost),this.canvas.addEventListener("webglcontextrestored",this._onContextRestored)}_initPrograms(){this.blitP=this._link(Q,Ee),this.blitU=this._uloc(this.blitP,["u_tex","u_scale","u_offset"]),this.blurP=this._link(Q,Ce),this.blurU=this._uloc(this.blurP,["u_tex","u_dir"]),this.glassP=this._link(Te,Re),this.glassU=this._uloc(this.glassP,["u_bgTex","u_blurTex","u_center","u_size","u_radius","u_res","u_pad","u_refract","u_chroma","u_edgeHL","u_spec","u_fresnel","u_distort","u_alpha","u_sat","u_tint","u_zRadius","u_brightness","u_shadowAlpha","u_shadowSpread","u_shadowOffY","u_bevelMode"])}_initBuffers(){let e=this.gl;this.quadBuf=e.createBuffer(),e.bindBuffer(e.ARRAY_BUFFER,this.quadBuf),e.bufferData(e.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),e.STATIC_DRAW),this.panelBuf=e.createBuffer(),e.bindBuffer(e.ARRAY_BUFFER,this.panelBuf),e.bufferData(e.ARRAY_BUFFER,new Float32Array([-.5,-.5,.5,-.5,-.5,.5,.5,.5]),e.STATIC_DRAW)}resize(e,t){this.width=e,this.height=t;for(let r of this.fboCache.values())this._freeFBOSet(r);this.fboCache.clear(),this.activeFBOs=null,this.canvas.width=0,this.canvas.height=0}uploadAndBlur(e,t,r,i,s,o){if(this.contextLost)return;let a=this.gl;if(!this._setActiveSize(i,s))return;let l=this.width,c=this.height,u=this.activeFBOs;this.cropCanvas.width=l,this.cropCanvas.height=c,this.cropCtx.clearRect(0,0,l,c),this.cropCtx.drawImage(e,-t,-r),this.bgTex||(this.bgTex=a.createTexture()),a.bindTexture(a.TEXTURE_2D,this.bgTex),a.pixelStorei(a.UNPACK_FLIP_Y_WEBGL,!0),a.texImage2D(a.TEXTURE_2D,0,a.RGBA,a.RGBA,a.UNSIGNED_BYTE,this.cropCanvas),a.texParameteri(a.TEXTURE_2D,a.TEXTURE_MIN_FILTER,a.LINEAR),a.texParameteri(a.TEXTURE_2D,a.TEXTURE_MAG_FILTER,a.LINEAR),a.texParameteri(a.TEXTURE_2D,a.TEXTURE_WRAP_S,a.CLAMP_TO_EDGE),a.texParameteri(a.TEXTURE_2D,a.TEXTURE_WRAP_T,a.CLAMP_TO_EDGE),a.pixelStorei(a.UNPACK_FLIP_Y_WEBGL,!1),a.bindFramebuffer(a.FRAMEBUFFER,u.bg.fbo),a.viewport(0,0,l,c),a.useProgram(this.blitP),a.activeTexture(a.TEXTURE0),a.bindTexture(a.TEXTURE_2D,this.bgTex),a.uniform1i(this.blitU.u_tex,0),a.uniform2f(this.blitU.u_scale,1,1),a.uniform2f(this.blitU.u_offset,0,0),this._drawQuad(this.blitP,this.quadBuf);let f=u.blurA.w,d=u.blurA.h;if(a.bindFramebuffer(a.FRAMEBUFFER,u.blurA.fbo),a.viewport(0,0,f,d),a.bindTexture(a.TEXTURE_2D,u.bg.tex),this._drawQuad(this.blitP,this.quadBuf),o>0){let h=o*2.5;a.useProgram(this.blurP),a.uniform1i(this.blurU.u_tex,0);for(let _=0;_<ne;_++)a.bindFramebuffer(a.FRAMEBUFFER,u.blurB.fbo),a.viewport(0,0,f,d),a.bindTexture(a.TEXTURE_2D,u.blurA.tex),a.uniform2f(this.blurU.u_dir,h/f,0),this._drawQuad(this.blurP,this.quadBuf),a.bindFramebuffer(a.FRAMEBUFFER,u.blurA.fbo),a.bindTexture(a.TEXTURE_2D,u.blurB.tex),a.uniform2f(this.blurU.u_dir,0,h/d),this._drawQuad(this.blurP,this.quadBuf)}}renderGlassPanel(e,t,r,i){if(this.contextLost)return;let s=this.gl,o=this.width,a=this.height,l=this.activeFBOs;s.enable(s.BLEND),s.blendFunc(s.SRC_ALPHA,s.ONE_MINUS_SRC_ALPHA),s.useProgram(this.glassP),s.activeTexture(s.TEXTURE0),s.bindTexture(s.TEXTURE_2D,l.bg.tex),s.uniform1i(this.glassU.u_bgTex,0),s.activeTexture(s.TEXTURE1),s.bindTexture(s.TEXTURE_2D,l.blurA.tex),s.uniform1i(this.glassU.u_blurTex,1),s.bindFramebuffer(s.FRAMEBUFFER,null),s.viewport(0,this.canvas.height-a,o,a),s.uniform2f(this.glassU.u_res,o,a),s.uniform2f(this.glassU.u_center,o*.5,a*.5),s.uniform2f(this.glassU.u_size,t*i,r*i),s.uniform1f(this.glassU.u_radius,e.cornerRadius*i),s.uniform1f(this.glassU.u_pad,p*i),s.uniform1f(this.glassU.u_refract,e.refraction),s.uniform1f(this.glassU.u_chroma,e.chromAberration),s.uniform1f(this.glassU.u_edgeHL,e.edgeHighlight),s.uniform1f(this.glassU.u_spec,e.specular),s.uniform1f(this.glassU.u_fresnel,e.fresnel),s.uniform1f(this.glassU.u_distort,e.distortion),s.uniform1f(this.glassU.u_alpha,e.opacity),s.uniform1f(this.glassU.u_sat,e.saturation),s.uniform1f(this.glassU.u_tint,e.tintStrength),s.uniform1f(this.glassU.u_zRadius,e.zRadius*i),s.uniform1f(this.glassU.u_brightness,e.brightness),s.uniform1f(this.glassU.u_shadowAlpha,e.shadowOpacity),s.uniform1f(this.glassU.u_shadowSpread,e.shadowSpread*i),s.uniform1f(this.glassU.u_shadowOffY,e.shadowOffsetY*i),s.uniform1f(this.glassU.u_bevelMode,e.bevelMode),this._drawQuad(this.glassP,this.panelBuf),s.disable(s.BLEND)}clear(){let e=this.gl;e.bindFramebuffer(e.FRAMEBUFFER,null),e.viewport(0,this.canvas.height-this.height,this.width,this.height),e.enable(e.SCISSOR_TEST),e.scissor(0,this.canvas.height-this.height,this.width,this.height),e.clearColor(0,0,0,0),e.clear(e.COLOR_BUFFER_BIT),e.disable(e.SCISSOR_TEST)}destroy(){if(this.canvas.removeEventListener("webglcontextlost",this._onContextLost),this.canvas.removeEventListener("webglcontextrestored",this._onContextRestored),!this.contextLost){let e=this.gl;for(let t of this.fboCache.values())this._freeFBOSet(t);this.fboCache.clear(),this.bgTex&&e.deleteTexture(this.bgTex),e.deleteBuffer(this.quadBuf),e.deleteBuffer(this.panelBuf),e.deleteProgram(this.blitP),e.deleteProgram(this.blurP),e.deleteProgram(this.glassP)}this.canvas.remove()}_setActiveSize(e,t){if(e<=0||t<=0)return!1;this.width=e,this.height=t,(this.canvas.width<e||this.canvas.height<t)&&(this.canvas.width=Math.max(this.canvas.width,e),this.canvas.height=Math.max(this.canvas.height,t));let r=`${e}x${t}`,i=this.fboCache.get(r);return i||(i={bg:this._makeFBO(e,t),blurA:this._makeFBO(e,t),blurB:this._makeFBO(e,t)},this.fboCache.set(r,i)),this.activeFBOs=i,!0}_makeFBO(e,t){let r=this.gl,i=r.createTexture();r.bindTexture(r.TEXTURE_2D,i),r.texImage2D(r.TEXTURE_2D,0,r.RGBA,e,t,0,r.RGBA,r.UNSIGNED_BYTE,null),r.texParameteri(r.TEXTURE_2D,r.TEXTURE_MIN_FILTER,r.LINEAR),r.texParameteri(r.TEXTURE_2D,r.TEXTURE_MAG_FILTER,r.LINEAR),r.texParameteri(r.TEXTURE_2D,r.TEXTURE_WRAP_S,r.CLAMP_TO_EDGE),r.texParameteri(r.TEXTURE_2D,r.TEXTURE_WRAP_T,r.CLAMP_TO_EDGE);let s=r.createFramebuffer();return r.bindFramebuffer(r.FRAMEBUFFER,s),r.framebufferTexture2D(r.FRAMEBUFFER,r.COLOR_ATTACHMENT0,r.TEXTURE_2D,i,0),r.bindFramebuffer(r.FRAMEBUFFER,null),{fbo:s,tex:i,w:e,h:t}}_freeFBO(e){if(!e)return;let t=this.gl;t.deleteFramebuffer(e.fbo),t.deleteTexture(e.tex)}_freeFBOSet(e){this._freeFBO(e.bg),this._freeFBO(e.blurA),this._freeFBO(e.blurB)}_compile(e,t){let r=this.gl,i=r.createShader(t);return r.shaderSource(i,e),r.compileShader(i),r.getShaderParameter(i,r.COMPILE_STATUS)?i:(console.error("LiquidGlass shader compile error:",r.getShaderInfoLog(i),e),null)}_link(e,t){let r=this.gl,i=r.createProgram();return r.attachShader(i,this._compile(e,r.VERTEX_SHADER)),r.attachShader(i,this._compile(t,r.FRAGMENT_SHADER)),r.linkProgram(i),r.getProgramParameter(i,r.LINK_STATUS)||console.error("LiquidGlass program link error:",r.getProgramInfoLog(i)),i}_uloc(e,t){let r=this.gl,i={};for(let s of t)i[s]=r.getUniformLocation(e,s);return i}_drawQuad(e,t){let r=this.gl,i=r.getAttribLocation(e,"a_pos");r.bindBuffer(r.ARRAY_BUFFER,t),r.enableVertexAttribArray(i),r.vertexAttribPointer(i,2,r.FLOAT,!1,0,0),r.drawArrays(r.TRIANGLE_STRIP,0,4)}};var Z="liquid-glass-button",J="liquid-glass-button-styles",vt=`
+.${Z} {
+	cursor: pointer;
+}
+`,U=class n{constructor({root:e,glassElements:t,defaults:r={}}){this.fps=0;this._running=!1;this._rafId=0;this._hasDynamic=!1;this._globalDirty=!0;this._glassDirty=new Set;this._userMarkedChanged=new Set;this._capturingGlassContent=!1;this._glassContentDirty=new Set;this._fpsFrames=0;this._fpsTime=0;this._observer=null;this._glassSubtreeObserver=null;this._sortedChildren=[];this._glassCache=new Map;this._glassContentImages=new Map;this._glassLastSize=new Map;this._buttonStates=new Map;this._buttonListeners=new Map;this._drag={active:!1,element:null,startX:0,startY:0,origTx:0,origTy:0};if(!e)throw new Error("LiquidGlass: `root` element is required.");this.root=e,this.defaults={...q,...r},this.glassSet=new Set(Array.from(t||[])),this.glassCanvases=new Map,this.capture=new O(e),this.capture.onCacheUpdate=i=>{this._markGlassesIntersecting(i)},this.renderer=new z,this._sceneCanvas=document.createElement("canvas"),this._sceneCtx=this._sceneCanvas.getContext("2d"),this.renderer.canvas.addEventListener("webglcontextrestored",()=>{this._glassCache.clear(),this._globalDirty=!0}),this._onResize=this._handleResize.bind(this),this._onPointerDown=this._handlePointerDown.bind(this),this._onPointerMove=this._handlePointerMove.bind(this),this._onPointerUp=this._handlePointerUp.bind(this)}static async init(e){let t=new n(e);return await t._start(),t}async _start(){this.root.style.userSelect="none",this.root.style.webkitUserSelect="none",this._setupGlassElements(),this._hasDynamic=this._detectDynamic(),this._sortedChildren=this._getSortedChildren(),this._handleResize(),await this.capture.prefetchFontEmbedCSS(),await this._captureGlassContent(),await this._prewarmStaticCaptures(),window.addEventListener("resize",this._onResize),this.root.addEventListener("pointerdown",this._onPointerDown),window.addEventListener("pointermove",this._onPointerMove),window.addEventListener("pointerup",this._onPointerUp),this._observer=new MutationObserver(()=>{this._sortedChildren=this._getSortedChildren(),this._globalDirty=!0}),this._observer.observe(this.root,{childList:!0}),this._glassSubtreeObserver=new MutationObserver(e=>{for(let t of e){let r=this._closestGlassAncestor(t.target);if(t.type==="attributes"&&t.attributeName==="data-config"){r&&this._markGlassAndDependents(r);continue}r&&(this._glassContentDirty.add(r),this._markGlassAndDependents(r))}});for(let e of this.glassSet)this._glassSubtreeObserver.observe(e,{childList:!0,subtree:!0,characterData:!0,attributes:!0,attributeFilter:["data-config"]});this._glassContentDirty.clear(),this._running=!0,this._globalDirty=!0,this._rafId=requestAnimationFrame(()=>this._renderLoop())}destroy(){this._running=!1,cancelAnimationFrame(this._rafId),this.root.style.removeProperty("user-select"),this.root.style.removeProperty("-webkit-user-select"),window.removeEventListener("resize",this._onResize),this.root.removeEventListener("pointerdown",this._onPointerDown),window.removeEventListener("pointermove",this._onPointerMove),window.removeEventListener("pointerup",this._onPointerUp),this._observer?.disconnect(),this._observer=null,this._glassSubtreeObserver?.disconnect(),this._glassSubtreeObserver=null;for(let[e,t]of this.glassCanvases)t.remove(),e.style.removeProperty("position"),e.style.removeProperty("overflow"),e.style.removeProperty("touch-action"),e.classList.remove(Z);this.glassCanvases.clear(),this._glassCache.clear(),this._glassContentImages.clear(),this._glassLastSize.clear();for(let e of this._buttonListeners.values())for(let t of e)t();this._buttonListeners.clear(),this._buttonStates.clear(),document.getElementById(J)?.remove(),this.capture.destroy(),this.renderer.destroy()}_setupGlassElements(){let e=!1;for(let t of this.glassSet){if(t.parentElement!==this.root){console.warn("LiquidGlass: glass element must be a direct child of root, skipping.",t),this.glassSet.delete(t);continue}window.getComputedStyle(t).position==="static"&&(t.style.position="relative"),t.style.overflow="visible";let i=this._getConfig(t);i.floating&&(t.style.touchAction="none"),i.button&&(t.classList.add(Z),e=!0,this._setupButtonListeners(t));let s=document.createElement("canvas");s.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;",t.insertBefore(s,t.firstChild),this.glassCanvases.set(t,s)}if(e&&!document.getElementById(J)){let t=document.createElement("style");t.id=J,t.textContent=vt,document.head.appendChild(t)}}_closestGlassAncestor(e){let t=e;for(;t;){if(t.nodeType===1&&this.glassSet.has(t))return t;t=t.parentNode}return null}_markGlassAndDependents(e,t){this.glassSet.has(e)&&this._glassDirty.add(e);let r=this.root.getBoundingClientRect(),i=window.devicePixelRatio||1,s=t??e.getBoundingClientRect(),o=this._getPixelRect(s,r,i,this.glassSet.has(e)?p:0),a=!1;for(let l of this._sortedChildren){if(l===e){a=!0;continue}if(!a||!this.glassSet.has(l))continue;let c=this._getPixelRect(l.getBoundingClientRect(),r,i,p);n._rectsIntersect(o,c)&&this._glassDirty.add(l)}}_markGlassesIntersecting(e){let t=this.root.getBoundingClientRect(),r=window.devicePixelRatio||1,i=this._getPixelRect(e.getBoundingClientRect(),t,r,this.glassSet.has(e)?p:0);for(let s of this.glassSet){let o=this._getPixelRect(s.getBoundingClientRect(),t,r,p);n._rectsIntersect(i,o)&&this._glassDirty.add(s)}}markChanged(e){if(!e){this._globalDirty=!0;return}this._userMarkedChanged.add(e)}_setupButtonListeners(e){let t={hover:!1,pressed:!1};this._buttonStates.set(e,t);let r=()=>this._markGlassAndDependents(e),i=()=>{t.hover=!0,r()},s=()=>{t.hover=!1,t.pressed=!1,r()},o=()=>{t.pressed=!0,r()},a=()=>{t.pressed=!1,r()};e.addEventListener("pointerover",i),e.addEventListener("pointerout",s),e.addEventListener("pointerdown",o),e.addEventListener("pointerup",a),e.addEventListener("pointercancel",a),this._buttonListeners.set(e,[()=>e.removeEventListener("pointerover",i),()=>e.removeEventListener("pointerout",s),()=>e.removeEventListener("pointerdown",o),()=>e.removeEventListener("pointerup",a),()=>e.removeEventListener("pointercancel",a)])}async _captureGlassContent(e=null){if(!this._capturingGlassContent){this._capturingGlassContent=!0;try{for(let[t,r]of this.glassCanvases){if(e&&!e.has(t))continue;let i=t.getBoundingClientRect(),s=await this.capture.captureToCanvas(t,i.width,i.height,[r]);s&&this._glassContentImages.set(t,s)}}finally{this._capturingGlassContent=!1}}}async _prewarmStaticCaptures(){for(let e of this._sortedChildren){if(this.glassSet.has(e))continue;let t=e.tagName;if(!(t==="CANVAS"||t==="IMG"||t==="VIDEO")&&!e.hasAttribute("data-dynamic"))try{await this.capture.captureElement(e,!1)}catch(r){console.warn("LiquidGlass: prewarm capture failed:",e,r)}}}_getSortedChildren(){let e=Array.from(this.root.children),t=window.getComputedStyle(this.root).display,r=t==="flex"||t==="inline-flex"||t==="grid"||t==="inline-grid",i=e.map((s,o)=>{let a=window.getComputedStyle(s),l=n._formsStackingContext(a,r),c=parseInt(a.zIndex,10),u=isNaN(c)?0:c;return{el:s,domIndex:o,hasStackingContext:l,zIndex:u}});return i.sort((s,o)=>!s.hasStackingContext&&o.hasStackingContext?-1:s.hasStackingContext&&!o.hasStackingContext?1:s.hasStackingContext&&o.hasStackingContext&&s.zIndex!==o.zIndex?s.zIndex-o.zIndex:s.domIndex-o.domIndex),i.map(s=>s.el)}static _formsStackingContext(e,t){if(e.position!=="static"||t&&e.zIndex!=="auto"||parseFloat(e.opacity)<1||e.transform!=="none"&&e.transform!==""||e.filter!=="none"&&e.filter!==""||e.perspective!=="none"&&e.perspective!==""||e.clipPath!=="none"&&e.clipPath!==""||e.mixBlendMode!=="normal"&&e.mixBlendMode!==""||e.isolation==="isolate")return!0;let r=e.backdropFilter||e.webkitBackdropFilter;if(r&&r!=="none")return!0;let i=e.maskImage||e.webkitMaskImage;if(i&&i!=="none")return!0;let s=e.contain;if(s&&/\b(layout|paint|strict|content)\b/.test(s))return!0;if(e.willChange){let o=new Set(["transform","opacity","filter","backdrop-filter","perspective","clip-path","mask","mask-image","isolation","mix-blend-mode"]),a=e.willChange.split(",").map(l=>l.trim());for(let l of a)if(o.has(l))return!0}return!1}_detectDynamic(){let e=this.root.querySelectorAll("[data-dynamic]");for(let r of e)if(!this.glassSet.has(r))return!0;let t=this.root.querySelectorAll("video");for(let r of t)if(!this.glassSet.has(r))return!0;return!1}_getConfig(e){let t=e,r=e.dataset.config??"";if(t.configCacheKey!==r){let s={};if(r)try{let o=JSON.parse(r);o&&typeof o=="object"?s=o:console.warn("LiquidGlass: data-config must decode to an object for element:",e)}catch{console.warn("LiquidGlass: invalid JSON in data-config for element:",e)}t.configCache=s,t.configCacheKey=r}let i={...this.defaults,...t.configCache||{}};if(i.button){let s=this._buttonStates.get(e);s&&(s.pressed?(i.zRadius=i.zRadius*.8,i.shadowSpread=i.shadowSpread*1.2):s.hover&&(i.brightness=i.brightness+.2))}return i}_handleResize(){let e=window.devicePixelRatio||1,t=this.root.getBoundingClientRect();this.capture.resize(e),this.renderer.resize(Math.round(t.width*e),Math.round(t.height*e));for(let r of this.glassSet)this._updateGlassCanvasSize(r);this._glassCache.clear();for(let r of this.glassSet)this._glassContentDirty.add(r);this._globalDirty=!0}_updateGlassCanvasSize(e){let t=this.glassCanvases.get(e);if(!t)return;let r=window.devicePixelRatio||1,i=Math.round(e.offsetWidth),s=Math.round(e.offsetHeight),o=p*2,a=p*2;t.width=Math.round((i+o)*r),t.height=Math.round((s+a)*r),t.style.cssText=["position:absolute",`left:${-p}px`,`top:${-p}px`,`width:${i+o}px`,`height:${s+a}px`,"pointer-events:none","z-index:-1"].join(";")+";",this._glassLastSize.set(e,{w:i,h:s})}_checkGlassSizeChanges(){let e=!1;for(let t of this.glassSet){let r=t.offsetWidth,i=t.offsetHeight,s=this._glassLastSize.get(t);(!s||Math.abs(s.w-r)>.5||Math.abs(s.h-i)>.5)&&(this._updateGlassCanvasSize(t),this._glassCache.delete(t),this.capture.invalidateCache(t),this._glassContentDirty.add(t),e=!0)}return e}static _getTranslateXY(e){let r=getComputedStyle(e).transform;if(!r||r==="none")return[0,0];let i=r.match(/matrix\(([^)]+)\)/);if(i){let s=i[1].split(",").map(Number);return[s[4]||0,s[5]||0]}return[0,0]}_handlePointerDown(e){for(let t=this._sortedChildren.length-1;t>=0;t--){let r=this._sortedChildren[t];if(!this.glassSet.has(r)||!this._getConfig(r).floating)continue;let s=r.getBoundingClientRect(),o=r.offsetWidth,a=r.offsetHeight,l=s.left+(s.width-o)/2,c=s.top+(s.height-a)/2;if(e.clientX>=l&&e.clientX<=l+o&&e.clientY>=c&&e.clientY<=c+a){let[u,f]=n._getTranslateXY(r);this._drag.active=!0,this._drag.element=r,this._drag.startX=e.clientX,this._drag.startY=e.clientY,this._drag.origTx=u,this._drag.origTy=f,r.style.cursor="grabbing",r.setPointerCapture(e.pointerId),e.preventDefault();break}}}_handlePointerMove(e){if(!this._drag.active){for(let x of this.glassSet){if(!this._getConfig(x).floating)continue;let E=x.getBoundingClientRect(),D=x.offsetWidth,ee=x.offsetHeight,te=E.left+(E.width-D)/2,re=E.top+(E.height-ee)/2;e.clientX>=te&&e.clientX<=te+D&&e.clientY>=re&&e.clientY<=re+ee?x.style.cursor="grab":x.style.cursor=""}return}let t=this._drag.element,r=e.clientX-this._drag.startX,i=e.clientY-this._drag.startY,s=this._drag.origTx+r,o=this._drag.origTy+i,a=this.root.getBoundingClientRect(),l=t.offsetWidth,c=t.offsetHeight,u=t.getBoundingClientRect(),[f,d]=n._getTranslateXY(t),h=u.left+(u.width-l)/2-a.left-f,_=u.top+(u.height-c)/2-a.top-d,m=10,b=h+s,w=_+o,P=a.width-l-m,S=a.height-c-m;b<m&&(s+=m-b),w<m&&(o+=m-w),b>P&&(s-=b-P),w>S&&(o-=w-S);let B=t.getBoundingClientRect();this._markGlassAndDependents(t,B),t.style.transform=`translate(${s}px, ${o}px)`,this._markGlassAndDependents(t)}_handlePointerUp(e){if(!this._drag.active)return;let t=this._drag.element;t.style.cursor="",this._drag.active=!1,this._drag.element=null,this._markGlassAndDependents(t)}_renderLoop(){if(!this._running)return;let e=performance.now();if(this._fpsFrames++,e-this._fpsTime>=1e3&&(this.fps=this._fpsFrames,this._fpsFrames=0,this._fpsTime=e),this._checkGlassSizeChanges(),this._glassContentDirty.size>0&&!this._capturingGlassContent){let t=new Set(this._glassContentDirty);this._glassContentDirty.clear(),this._captureGlassContent(t)}try{this._renderFrame()}catch(t){console.error("LiquidGlass: render error:",t)}this._rafId=requestAnimationFrame(()=>this._renderLoop())}_renderFrame(){let e=window.devicePixelRatio||1,t=this.root.getBoundingClientRect(),r=this._drag.active;if(this._userMarkedChanged.size>0){for(let a of this._userMarkedChanged)this._markGlassesIntersecting(a);this._userMarkedChanged.clear()}if(this._globalDirty){for(let a of this.glassSet)this._glassDirty.add(a);this._globalDirty=!1}if(!(this._glassDirty.size>0||this._hasDynamic||r))return;let s=new Set(this._glassDirty);this._glassDirty.clear();let o=[];for(let a of this._sortedChildren)this.glassSet.has(a)&&this._renderGlassElement(a,t,e,r,s,o)}_renderGlassElement(e,t,r,i,s,o){let a=this._getConfig(e),l=e.getBoundingClientRect(),c=e.offsetWidth,u=e.offsetHeight,f=l.left-t.left+l.width/2,d=l.top-t.top+l.height/2,h=this.glassCanvases.get(e),_=i&&this._drag.element===e,m=this._getPixelRect(l,t,r,p),b=this._glassCache.get(e),w=!b||Math.abs(b.centerX-f)>.5||Math.abs(b.centerY-d)>.5,P=this._hasDynamic&&this._glassHasDynamicContributors(e,m,t,r),S=!1;for(let k of o)if(n._rectsIntersect(k.rect,m)){S=!0;break}let B=s.has(e);if((i?_||B||S||P:!b||w||B||S||P)&&h){let k=h.width,E=h.height;this._composeSceneForGlass(e,m,t,r),this.renderer.uploadAndBlur(this._sceneCanvas,0,0,k,E,a.blurAmount),this.renderer.clear(),this.renderer.renderGlassPanel(a,c,u,r);let D=h.getContext("2d");D.clearRect(0,0,h.width,h.height),D.drawImage(this.renderer.canvas,0,0,h.width,h.height,0,0,h.width,h.height),this._glassCache.set(e,{centerX:f,centerY:d}),o.push({rect:m})}}_composeSceneForGlass(e,t,r,i){this._prepareSceneCanvas(t.w,t.h);for(let s of this._sortedChildren){if(s===e)break;this.glassSet.has(s)?this._drawPriorGlassToScene(s,t,r,i):this._drawNonGlassChildToScene(s,t,r,i)}}_prepareSceneCanvas(e,t){this._sceneCanvas.width!==e||this._sceneCanvas.height!==t?(this._sceneCanvas.width=e,this._sceneCanvas.height=t):this._sceneCtx.clearRect(0,0,e,t),this._sceneCtx.fillStyle="#ffffff",this._sceneCtx.fillRect(0,0,e,t)}_glassHasDynamicContributors(e,t,r,i){if(this._childHasDynamicContent(e))return!0;for(let s of this._sortedChildren){if(s===e)break;if(!this.glassSet.has(s)&&this._childHasDynamicContent(s)&&this._childTouchesSample(s,t,r,i))return!0}return!1}_childHasDynamicContent(e){return e.hasAttribute("data-dynamic")||e.tagName==="VIDEO"?!0:e.querySelector("[data-dynamic], video")!==null}_drawNonGlassChildToScene(e,t,r,i){let s=e.tagName;if(s==="CANVAS"||s==="IMG"||s==="VIDEO"){this._drawMediaElement(e,this._sceneCtx,t,r,i);return}if(!this._elementTouchesSample(e,t,r,i))return;this._captureMediaDescendants(e,this._sceneCtx,t,r,i);let o=e.hasAttribute("data-dynamic");this.capture.captureElement(e,o);let a=this._getPixelRect(e.getBoundingClientRect(),r,i);this.capture.drawCachedElement(e,this._sceneCtx,a.x-t.x,a.y-t.y,a.w,a.h)}_captureMediaDescendants(e,t,r,i,s){let o=e.querySelectorAll("img, video, canvas");for(let a of o){let l=a,c=!1;for(let[,u]of this.glassCanvases)if(u===a){c=!0;break}c||this._drawMediaElement(l,t,r,i,s)}}_drawMediaElement(e,t,r,i,s){let o=e.tagName,a=e.getBoundingClientRect();if(!this._elementTouchesSample(e,r,i,s))return!1;let l=this._getPixelRect(a,i,s),c=l.x-r.x,u=l.y-r.y,f=l.w,d=l.h;if(f<=0||d<=0)return!1;if(o==="CANVAS"){let h=e;return h.width<=0||h.height<=0?!1:(t.drawImage(h,c,u,f,d),!0)}else if(o==="IMG"){let h=e;return!h.complete||h.naturalWidth===0?!1:(this._drawMediaFitted(t,h,h.naturalWidth,h.naturalHeight,e,a,c,u,f,d),!0)}else if(o==="VIDEO"){let h=e;if(h.readyState<1)return!1;try{this._drawMediaFitted(t,h,h.videoWidth,h.videoHeight,e,a,c,u,f,d)}catch{return!1}return!0}return!1}_drawMediaFitted(e,t,r,i,s,o,a,l,c,u){if(r&&i){let f=getComputedStyle(s),d=f.objectFit||"fill",h=f.objectPosition||"50% 50%",_=n._objectFitRect(r,i,o.width,o.height,d,h);e.drawImage(t,_.sx,_.sy,_.sw,_.sh,a,l,c,u)}else e.drawImage(t,a,l,c,u)}_drawPriorGlassToScene(e,t,r,i){let s=this.glassCanvases.get(e),o=e.getBoundingClientRect();if(s){let c=this._getPixelRect(o,r,i,p);n._rectsIntersect(c,t)&&this._sceneCtx.drawImage(s,0,0,s.width,s.height,c.x-t.x,c.y-t.y,c.w,c.h)}let a=this._glassContentImages.get(e);if(!a)return;let l=this._getPixelRect(o,r,i);n._rectsIntersect(l,t)&&this._sceneCtx.drawImage(a,l.x-t.x,l.y-t.y,l.w,l.h)}_getPixelRect(e,t,r,i=0){return{x:Math.round((e.left-t.left-i)*r),y:Math.round((e.top-t.top-i)*r),w:Math.round((e.width+i*2)*r),h:Math.round((e.height+i*2)*r)}}_childTouchesSample(e,t,r,i){if(this._elementTouchesSample(e,t,r,i))return!0;for(let s of e.querySelectorAll("[data-dynamic], video"))if(this._elementTouchesSample(s,t,r,i))return!0;return!1}_elementTouchesSample(e,t,r,i){let s=this._getPaintOverflowPad(e),o=this._getPixelRect(e.getBoundingClientRect(),r,i,s);return n._rectsIntersect(o,t)}_getPaintOverflowPad(e){if(this.glassSet.has(e))return p;let t=getComputedStyle(e),r=t.backdropFilter||t.webkitBackdropFilter,i=t.maskImage||t.webkitMaskImage;return t.boxShadow&&t.boxShadow!=="none"||t.textShadow&&t.textShadow!=="none"||t.filter&&t.filter!=="none"||r&&r!=="none"||i&&i!=="none"||t.mixBlendMode&&t.mixBlendMode!=="normal"?p:0}static _rectsIntersect(e,t){return e.x<t.x+t.w&&e.x+e.w>t.x&&e.y<t.y+t.h&&e.y+e.h>t.y}static _objectFitRect(e,t,r,i,s,o){let a=0,l=0,c=e,u=t;if(s==="fill"||s==="scale-down"&&e<=r&&t<=i)return{sx:a,sy:l,sw:c,sh:u};let f=o.split(/\s+/),d=(m,b)=>m.endsWith("%")?parseFloat(m)/100:parseFloat(m)/b,h=d(f[0]||"50%",r),_=d(f[1]||"50%",i);if(s==="cover"){let m=Math.max(r/e,i/t);c=r/m,u=i/m,a=(e-c)*h,l=(t-u)*_}else{if(s==="contain"||s==="scale-down")return{sx:0,sy:0,sw:e,sh:t};s==="none"&&(c=r,u=i,a=(e-c)*h,l=(t-u)*_)}return a=Math.max(0,Math.min(a,e-1)),l=Math.max(0,Math.min(l,t-1)),c=Math.min(c,e-a),u=Math.min(u,t-l),{sx:a,sy:l,sw:c,sh:u}}};window.LiquidGlass=U;})();
+
+    </script>
+    <script>
+/* ===== ANIMASI & TOMBOL KACA ===== */
+(function () {
+    'use strict';
+
+    /* ---------- PENGATURAN KACA (ubah di sini) ---------- */
+    var GLASS = {
+        button: true,          // efek hover/tekan bawaan library
+        cornerRadius: 28, zRadius: 26,
+        refraction: 0.95,      // seberapa kuat latar dibelokkan
+        chromAberration: 0.14, // warna pecah di tepi
+        blurAmount: 0.12,
+        edgeHighlight: 0.14, specular: 0.12, fresnel: 1,
+        brightness: -0.04, saturation: 0.15,
+        shadowOpacity: 0.22, shadowSpread: 8, shadowOffsetY: 3
+    };
+    var ENTER_DELAY = 1500;    // tunggu animasi kartu selesai sebelum kaca dibuat
+
+    var pages = {
+        login: document.getElementById('loginPage'),
+        admin: document.getElementById('adminPage'),
+        member: document.getElementById('memberPage')
+    };
+
+    /* ---------- kartu muncul bertahap saat di-scroll ---------- */
+    var io = null;
+    if ('IntersectionObserver' in window) {
+        io = new IntersectionObserver(function (entries) {
+            var n = 0;
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.style.transitionDelay = (n++ * 90) + 'ms'; en.target.classList.add('lg-in'); io.unobserve(en.target); }
+            });
+        }, { threshold: 0.06, rootMargin: '0px 0px -4% 0px' });
+    }
+    function arm() {
+        var i = 0;
+        document.querySelectorAll('#adminPage > *, #memberPage > *').forEach(function (el) {
+            if (el.dataset.lg) return; el.dataset.lg = '1';
+            if (!el.matches('.lgc') && (el.matches('.lgw') || el.querySelector('.lgw'))) {            // kartu berisi kaca: jangan di-transform setelah kaca dibuat
+                el.classList.add('lg-anim'); el.style.animationDelay = (i++ * 70) + 'ms'; return;
+            }
+            el.classList.add('lg-reveal');
+            if (io) io.observe(el); else el.classList.add('lg-in');
+        });
+    }
+    function replay(page) {                           // animasi diulang tiap halaman ditampilkan lagi
+        page.querySelectorAll(':scope > .lg-reveal').forEach(function (el) {
+            el.style.transition = 'none'; el.classList.remove('lg-in'); el.style.transitionDelay = '';
+            void el.offsetWidth; el.style.transition = '';
+            if (io) io.observe(el); else el.classList.add('lg-in');
+        });
+    }
+    /* ubah semua bagan putih menjadi kartu kaca (struktur disisipkan lewat JS) */
+    var CARD_GLASS = {"button":true,"cornerRadius":17,"zRadius":16,"refraction":0.85,"chromAberration":0.12,"blurAmount":0.1,"edgeHighlight":0.14,"specular":0.12,"shadowOpacity":0.18,"shadowSpread":6};   // sama dengan header
+    document.querySelectorAll('#loginPage, #adminPage > .bg-white.rounded-3xl:not(.lgh), #memberPage > .bg-white.rounded-3xl:not(.lgh)').forEach(function (c) {
+        if (c.classList.contains('lgw')) return;
+        c.classList.add('lgw', 'lgc');
+        c.setAttribute('data-glass', JSON.stringify(CARD_GLASS));
+        c.insertAdjacentHTML('afterbegin', '<div class="lgw-root"><div class="lgw-bg"></div><div class="lgw-glass"></div></div><i class="lgw-fb"></i>');
+    });
+    arm();
+
+    /* ---------- riak air + getar gel pada tombol ---------- */
+    document.addEventListener('pointerdown', function (e) {
+        var b = e.target.closest ? e.target.closest('button') : null;
+        if (!b || b.disabled || getComputedStyle(b).overflow !== 'hidden') return;
+        var r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.4, sp = document.createElement('span');
+        sp.className = 'lg-ripple';
+        sp.style.cssText = 'width:' + s + 'px;height:' + s + 'px;left:' + (e.clientX - r.left) + 'px;top:' + (e.clientY - r.top) + 'px';
+        b.appendChild(sp);
+        setTimeout(function () { sp.remove(); }, 850);
+    }, { passive: true });
+    document.addEventListener('pointerup', function (e) {
+        var b = e.target.closest ? e.target.closest('button') : null;
+        if (!b || b.disabled) return;
+        b.classList.remove('lg-jelly'); void b.offsetWidth; b.classList.add('lg-jelly');
+        setTimeout(function () { b.classList.remove('lg-jelly'); }, 720);
+    }, { passive: true });
+
+    /* ---------- angka statistik menghitung naik/turun ---------- */
+    ['statHadir', 'statIzin', 'statSakit', 'statAlfa', 'pHadir', 'pIzin', 'pSakit', 'pAlfa'].forEach(function (id) {
+        var el = document.getElementById(id); if (!el) return;
+        var shown = parseInt(el.textContent, 10) || 0, target = shown, from = shown, start = 0, raf = 0;
+        var obs = new MutationObserver(function () {
+            var to = parseInt(el.textContent, 10);
+            if (isNaN(to) || to === target) return;
+            from = shown; target = to; start = performance.now();
+            if (!raf) raf = requestAnimationFrame(step);
+        });
+        function step(now) {
+            var p = Math.min(1, (now - start) / 800), e = 1 - Math.pow(1 - p, 4);
+            shown = Math.round(from + (target - from) * e);
+            el.textContent = shown; obs.takeRecords();
+            if (p < 1) raf = requestAnimationFrame(step); else raf = 0;
+        }
+        obs.observe(el, { childList: true, characterData: true, subtree: true });
+    });
+
+    /* ---------- TOMBOL, HEADER & KARTU KACA: library liquidglass (WebGL) ----------
+       - tombol & header: aktif selama halamannya tampil
+       - kartu: sampai MAX_CARDS kartu terdekat dari tengah layar yang berkaca (hemat baterai),
+         kartu lain tetap tampil dengan gaya cadangan CSS. Ubah MAX_CARDS = 0 untuk mematikan kaca kartu. */
+    var MAX_CARDS = 7;
+
+    var jobs = Array.prototype.map.call(document.querySelectorAll('.lgw'), function (w) {
+        return {
+            wrap: w, card: w.classList.contains('lgc'),
+            page: w.closest('#loginPage, #adminPage, #memberPage'),
+            btn: w.id === 'lgwScan' ? document.getElementById('btnBukaKamera') : null
+        };
+    }).filter(function (j) { return j.page; });
+
+    function isHidden(j) { return j.page.classList.contains('hidden'); }
+    /* kaca baru dibuat setelah semua induknya selesai beranimasi (tidak sedang bergeser/memudar) */
+    function settled(j) {
+        for (var n = j.wrap; n; n = n.parentElement) {
+            var cs = getComputedStyle(n);
+            if (cs.transform !== 'none' || parseFloat(cs.opacity) < 1) return false;
+            if (n === j.page) break;
+        }
+        return true;
+    }
+
+    function start(j, delay) {
+        clearTimeout(j.timer);
+        j.timer = setTimeout(function () { j.timer = 0; boot(j); }, delay);
+    }
+    async function boot(j) {
+        if (j.inst || j.busy || isHidden(j) || !window.LiquidGlass) return;
+        if (j.card && !j.want) return;
+        if (!settled(j)) { start(j, 350); return; }
+        var root = j.wrap.querySelector(':scope > .lgw-root, .lgw-root'), glass = root && root.querySelector('.lgw-glass');
+        if (!root || !glass || !root.offsetWidth || !root.offsetHeight) return;
+        var cfg = {}, k, o = {};
+        for (k in GLASS) cfg[k] = GLASS[k];
+        try { o = JSON.parse(j.wrap.getAttribute('data-glass') || '{}'); } catch (e) {}
+        for (k in o) cfg[k] = o[k];
+        glass.dataset.config = JSON.stringify(cfg);
+        j.busy = true;
+        try {
+            if (document.fonts && document.fonts.ready) await document.fonts.ready;
+            var inst = await window.LiquidGlass.init({ root: root, glassElements: [glass] });
+            if (isHidden(j) || (j.card && !j.want)) { inst.destroy(); }
+            else { j.inst = inst; j.glass = glass; j.size = [root.offsetWidth, root.offsetHeight]; j.wrap.classList.add('lgw-on'); }
+        } catch (err) {
+            console.warn('LiquidGlass tidak aktif, memakai tampilan cadangan.', err);
+        }
+        j.busy = false;
+    }
+    function stop(j) {
+        clearTimeout(j.timer); clearTimeout(j.stopTimer);
+        if (j.inst) { var gl = j.inst.renderer && j.inst.renderer.gl; try { j.inst.destroy(); } catch (e) {} var x = gl && gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); j.inst = null; }   // lepas konteks WebGL agar tidak menumpuk
+        if (j.wrap.classList.contains('lgw-on')) j.wrap.classList.remove('lgw-on');
+    }
+
+    /* kartu: pilih MAX_CARDS kartu terdekat dari tengah layar */
+    var rbTimer = 0;
+    function rebalance() {
+        var mid = innerHeight / 2;
+        var list = jobs.filter(function (j) { return j.card && j.vis && !isHidden(j); }).map(function (j) {
+            var r = j.wrap.getBoundingClientRect();
+            return { j: j, d: Math.max(0, r.top - innerHeight, -r.bottom) * 10 + Math.abs((r.top + r.bottom) / 2 - mid) };   // yang tampil di layar didahulukan
+        }).sort(function (a, b) { return a.d - b.d; });
+        list.forEach(function (o, i) {
+            var j = o.j;
+            if (i < MAX_CARDS) {
+                j.want = true; clearTimeout(j.stopTimer);
+                if (!j.inst && !j.busy && !j.timer) start(j, 700);
+            } else {
+                j.want = false; clearTimeout(j.timer); j.timer = 0;
+                if (j.inst && !j.stopTimer) j.stopTimer = setTimeout(function () { j.stopTimer = 0; if (!j.want) stop(j); }, 1200);
+            }
+        });
+    }
+    addEventListener('scroll', function () { clearTimeout(rbTimer); rbTimer = setTimeout(rebalance, 160); }, { passive: true });
+
+    var vio = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+            var j = en.target.__lgj; if (!j) return;
+            j.vis = en.isIntersecting;
+            if (!j.vis) { j.want = false; clearTimeout(j.timer); j.timer = 0; clearTimeout(j.stopTimer); j.stopTimer = setTimeout(function () { j.stopTimer = 0; if (!j.vis) stop(j); }, 1200); }
+        });
+        rebalance();
+    }, { rootMargin: '200px 0px 200px 0px' }) : null;
+
+    /* tinggi kartu berubah (daftar selesai dimuat, dll.) -> bangun ulang kaca agar ukurannya pas */
+    var rso = window.ResizeObserver ? new ResizeObserver(function (es) {
+        es.forEach(function (en) {
+            var j = en.target.parentElement && en.target.parentElement.__lgj; if (!j || !j.inst || !j.size) return;
+            var w = en.target.offsetWidth, h = en.target.offsetHeight;
+            if (Math.abs(w - j.size[0]) > 1 || Math.abs(h - j.size[1]) > 1) {
+                clearTimeout(j.rz);
+                j.rz = setTimeout(function () { if (j.inst) { stop(j); j.want = true; start(j, 80); } }, 300);
+            }
+        });
+    }) : null;
+
+    jobs.forEach(function (j) {
+        /* teruskan hover/tekan dari tombol asli ke elemen kaca (efek "button" library) */
+        var b = ((j.wrap.classList.contains('lgh') || j.card) ? null : j.wrap.querySelector('button')) || document.createElement('i'),
+            fire = function (t) { if (j.glass) j.glass.dispatchEvent(new Event(t)); };
+        b.addEventListener('pointerenter', function () { fire('pointerover'); });
+        b.addEventListener('pointerleave', function () { fire('pointerout'); });
+        b.addEventListener('pointerdown', function () { fire('pointerdown'); });
+        b.addEventListener('pointerup', function () { fire('pointerup'); });
+        b.addEventListener('pointercancel', function () { fire('pointerup'); });
+
+        /* animasi tekan: riak cahaya dari titik sentuh + efek tekan library */
+        var rip = document.createElement('i'); rip.className = 'lgw-rip'; j.wrap.appendChild(rip);
+        var ripple = function (x, y) {
+            var r = rip.getBoundingClientRect(), d = Math.max(r.width, r.height) * 1.7, w = document.createElement('b');
+            w.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (x - r.left) + 'px;top:' + (y - r.top) + 'px';
+            rip.appendChild(w); setTimeout(function () { w.remove(); }, 950);
+        };
+        if (!j.card && !j.wrap.classList.contains('lgh')) {
+            j.wrap.addEventListener('pointerdown', function (e) { if (!j.btn || !j.btn.disabled) ripple(e.clientX, e.clientY); });
+        } else {
+            var down = null;                                  // header/kartu: hanya saat diketuk (bukan saat scroll)
+            j.wrap.addEventListener('pointerdown', function (e) {
+                if (e.target.closest('button,input,select,textarea,a,label') || e.target.closest('.lgw') !== j.wrap) { down = null; return; }
+                down = { x: e.clientX, y: e.clientY, t: performance.now() };
+            });
+            j.wrap.addEventListener('pointerup', function (e) {
+                if (!down) return;
+                if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10 && performance.now() - down.t < 600) {
+                    ripple(e.clientX, e.clientY);
+                    fire('pointerdown'); setTimeout(function () { fire('pointerup'); }, 170);
+                }
+                down = null;
+            });
+            j.wrap.addEventListener('pointercancel', function () { down = null; });
+        }
+
+        /* warna kaca mengikuti status tombol (siap / ditutup / menunggu) */
+        if (j.btn) {
+            var sync = function () {
+                var st = !j.btn.disabled ? 'ready' : (/amber/.test(j.btn.className) ? 'wait' : 'off');
+                if (j.wrap.dataset.state === st) return;
+                j.wrap.dataset.state = st;
+                if (j.inst) { stop(j); start(j, 80); }
+            };
+            new MutationObserver(sync).observe(j.btn, { attributes: true, attributeFilter: ['class', 'disabled'] });
+            sync();
+        }
+
+        if (j.card) {
+            j.wrap.__lgj = j;
+            if (vio) vio.observe(j.wrap); else { j.vis = true; j.want = true; }
+            var r = j.wrap.querySelector('.lgw-root'); if (r && rso) rso.observe(r);
+        } else if (!isHidden(j)) start(j, ENTER_DELAY);
+    });
+    if (!vio) rebalance();
+
+    /* tampil / sembunyi halaman: ulang animasi & hidupkan / matikan kaca */
+    Object.keys(pages).forEach(function (key) {
+        var pg = pages[key]; if (!pg) return;
+        pg.__lgHid = pg.classList.contains('hidden');
+        new MutationObserver(function () {
+            var hid = pg.classList.contains('hidden');
+            if (pg.__lgHid === hid) return;            // hanya bereaksi saat status tampil/sembunyi benar-benar berubah
+            pg.__lgHid = hid;
+            jobs.forEach(function (j) {
+                if (j.page !== pg) return;
+                if (hid) { j.vis = false; j.want = false; stop(j); }
+                else if (!j.card) start(j, ENTER_DELAY);
+            });
+            if (!hid) replay(pg);
+        }).observe(pg, { attributes: true, attributeFilter: ['class'] });
+    });
+})();
+
+    </script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, getDocs, doc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, doc, setDoc, getDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
           apiKey: "AIzaSyAjtOqJNJ2i52CQN72N4FikOWkHa4u0WH8",
@@ -5337,6 +6222,9 @@ return a / b;`,aie=`
         const MAX_RADIUS_METER = 500;
         let targetLat = TARGET_LAT;
         let targetLng = TARGET_LNG;
+        const MAX_TOLERANSI_AKURASI = 100;  // meter: kelonggaran maksimal dari akurasi GPS perangkat
+        const AKURASI_TERBURUK = 300;       // meter: di atas ini sinyal dianggap terlalu lemah
+        let lokasiSiap = null;              // promise: titik absen dari admin sudah dimuat
 
         // PENGATURAN WAJAH
         const MODEL_URI = "https://offline.local/m/";
@@ -5409,7 +6297,12 @@ return a / b;`,aie=`
             if (el) el.innerText = `${targetLat.toFixed(5)}, ${targetLng.toFixed(5)}`;
         }
 
-        async function loadLokasiAbsen() {
+        function loadLokasiAbsen() {
+            lokasiSiap = loadLokasiAbsenInternal();
+            return lokasiSiap;
+        }
+
+        async function loadLokasiAbsenInternal() {
             try {
                 const snap = await getDoc(doc(db, "pengaturan_osis", "lokasi_absen"));
                 if (snap.exists() && typeof snap.data().lat === 'number' && typeof snap.data().lng === 'number') {
@@ -5420,27 +6313,76 @@ return a / b;`,aie=`
             updateLokasiPreview();
         }
 
-        window.adminSetLokasi = function() {
-            if (!navigator.geolocation) {
-                showPopup("Gagal", "GPS tidak didukung oleh perangkat ini.", "error");
-                return;
+        function pesanErrorGPS(err) {
+            if (!err) return "Tidak bisa membaca lokasi.";
+            if (err.code === 1) return "Izin lokasi ditolak. Aktifkan izin Lokasi untuk situs ini di pengaturan browser, lalu coba lagi.";
+            if (err.code === 2) return "Lokasi tidak tersedia. Nyalakan GPS/Lokasi di HP dan pindah ke tempat terbuka.";
+            if (err.code === 3) return "Pembacaan GPS terlalu lama. Pindah ke tempat terbuka lalu coba lagi.";
+            return err.message || "Gagal membaca lokasi.";
+        }
+
+        // Baca GPS berulang (watchPosition) dan ambil hasil paling akurat.
+        // Berhenti saat akurasi <= targetAkurasi, atau setelah maxWait ms memakai hasil terbaik.
+        // Jika GPS presisi tidak memberi hasil sama sekali, coba lagi dengan lokasi jaringan.
+        function bacaLokasiAkurat(opts = {}) {
+            const targetAkurasi = opts.targetAkurasi || 50;
+            const maxWait = opts.maxWait || 20000;
+            const onProgress = opts.onProgress || function () {};
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) return reject({ code: 0, message: "GPS tidak didukung oleh perangkat ini." });
+                if (window.isSecureContext === false) return reject({ code: 0, message: "GPS hanya bisa dipakai lewat HTTPS. Buka situs ini dengan alamat https://" });
+
+                let best = null, selesai = false, watchId = null, timer = null, lastErr = null;
+                const ambil = (p) => ({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: (typeof p.coords.accuracy === 'number' ? p.coords.accuracy : 9999) });
+                const berhenti = () => {
+                    if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+                    clearTimeout(timer);
+                };
+                const ok = (v) => { if (selesai) return; selesai = true; berhenti(); resolve(v); };
+                const gagal = (e) => { if (selesai) return; selesai = true; berhenti(); reject(e); };
+
+                const habis = () => {
+                    if (selesai) return;
+                    if (best) return ok(best);
+                    berhenti();
+                    navigator.geolocation.getCurrentPosition(
+                        (p) => ok(ambil(p)),
+                        (e) => gagal(lastErr && lastErr.code === 1 ? lastErr : e),
+                        { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 }
+                    );
+                };
+
+                watchId = navigator.geolocation.watchPosition((p) => {
+                    const c = ambil(p);
+                    if (!best || c.accuracy < best.accuracy) best = c;
+                    try { onProgress(best); } catch (e) {}
+                    if (best.accuracy <= targetAkurasi) ok(best);
+                }, (e) => {
+                    lastErr = e;
+                    if (e.code === 1) gagal(e);
+                }, { enableHighAccuracy: true, timeout: maxWait, maximumAge: 0 });
+
+                timer = setTimeout(habis, maxWait);
+            });
+        }
+
+        window.adminSetLokasi = async function() {
+            showPopup("Mengambil Lokasi", "Pastikan Anda berada di titik absen. Sedang membaca GPS (maks. 25 detik)...", "info");
+            try {
+                const pos = await bacaLokasiAkurat({
+                    targetAkurasi: 25, maxWait: 25000,
+                    onProgress: (b) => { document.getElementById('popupMessage').innerText = `Membaca GPS... akurasi ±${Math.round(b.accuracy)} m`; }
+                });
+                await setDoc(doc(db, "pengaturan_osis", "lokasi_absen"), {
+                    lat: pos.lat, lng: pos.lng, akurasi: Math.round(pos.accuracy), updated: Date.now()
+                }, { merge: true });
+                targetLat = pos.lat;
+                targetLng = pos.lng;
+                updateLokasiPreview();
+                showPopup("Berhasil", `Titik absen disimpan (akurasi ±${Math.round(pos.accuracy)} m).`, "success");
+            } catch (e) {
+                showPopup("Gagal", "Gagal menyimpan titik absen: " + pesanErrorGPS(e), "error");
             }
-            showPopup("Mengambil Lokasi", "Pastikan Anda berada di titik absen, sedang membaca GPS...", "info");
-            navigator.geolocation.getCurrentPosition(async (pos) => {
-                try {
-                    await setDoc(doc(db, "pengaturan_osis", "lokasi_absen"), {
-                        lat: pos.coords.latitude, lng: pos.coords.longitude, updated: Date.now()
-                    }, { merge: true });
-                    targetLat = pos.coords.latitude;
-                    targetLng = pos.coords.longitude;
-                    updateLokasiPreview();
-                    showPopup("Berhasil", `Titik absen disimpan (akurasi ±${Math.round(pos.coords.accuracy)} m).`, "success");
-                } catch (e) {
-                    showPopup("Gagal", "Gagal menyimpan lokasi: " + e.message, "error");
-                }
-            }, (err) => {
-                showPopup("Gagal", "Gagal membaca GPS: " + err.message, "error");
-            }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
         }
 
         // ===== MODEL WAJAH =====
@@ -5573,6 +6515,7 @@ return a / b;`,aie=`
             document.getElementById('rekapTitleDate').innerText = `📊 REKAPAN HARI INI (${dateStr}) (Total: 60)`;
             loadLokasiAbsen();
             refreshAdminData();
+            initFormJadwal();
             loadServerStatusAdmin();
         }
 
@@ -5602,6 +6545,7 @@ return a / b;`,aie=`
                     overrideTime: new Date().toDateString() 
                 }, { merge: true });
                 loadServerStatusAdmin();
+                refreshAdminData();
                 showPopup("Berhasil", `Absensi berhasil ${statusVal === 'buka' ? 'DIBUKA' : 'DITUTUP'} oleh Admin (Mode Manual/Override).`, "success");
             } catch(e) {
                 showPopup("Gagal", "Gagal mengubah status server: " + e.message, "error");
@@ -5636,35 +6580,182 @@ return a / b;`,aie=`
             return 'tutup';
         }
 
-        async function loadServerStatusAdmin() {
+        // ===== JADWAL KHUSUS PEMBUKAAN ABSEN (DIATUR ADMIN) =====
+        let jadwalKhusus = [];
+
+        function menitDariJam(s) {
+            const [h, m] = String(s || '0:0').split(':').map(Number);
+            return (h || 0) * 60 + (m || 0);
+        }
+
+        async function muatJadwalKhusus() {
+            try {
+                const snap = await getDoc(doc(db, "pengaturan_osis", "jadwal_absen"));
+                jadwalKhusus = (snap.exists() && Array.isArray(snap.data().items)) ? snap.data().items : [];
+            } catch (e) {}
+            return jadwalKhusus;
+        }
+
+        function statusDariJadwalKhusus(items, now = new Date()) {
+            const key = getLocalDateKey(now);
+            const hariIni = items.filter(i => i.tanggal === key);
+            if (!hariIni.length) return null;
+            const cur = now.getHours() * 60 + now.getMinutes();
+            const aktif = hariIni.find(i => cur >= menitDariJam(i.buka) && cur <= menitDariJam(i.tutup));
+            return { status: aktif ? 'buka' : 'tutup', item: aktif || hariIni[0] };
+        }
+
+        // Urutan prioritas: tombol manual admin (hari ini) > jadwal khusus tanggal ini > jadwal otomatis mingguan
+        async function ambilStatusServer() {
             try {
                 const snap = await getDoc(doc(db, "pengaturan_osis", "status_server"));
-                let status = 'tutup';
-                let keteranganMode = "Otomatis (Jadwal)";
-
                 if (snap.exists()) {
-                    const data = snap.data();
-                    const todayStr = new Date().toDateString();
-
-                    if (data.manualOverride && data.overrideTime === todayStr) {
-                        status = data.status;
-                        keteranganMode = `Manual oleh Admin (${status.toUpperCase()})`;
-                    } else {
-                        status = getJadwalOtomatisStatus();
+                    const d = snap.data();
+                    if (d.manualOverride && d.overrideTime === new Date().toDateString()) {
+                        return { status: d.status === 'buka' ? 'buka' : 'tutup', keterangan: `Manual oleh Admin (${String(d.status).toUpperCase()})` };
                     }
-                } else {
-                    status = getJadwalOtomatisStatus();
                 }
+            } catch (e) {}
+            await muatJadwalKhusus();
+            const jk = statusDariJadwalKhusus(jadwalKhusus);
+            if (jk) return { status: jk.status, keterangan: `Jadwal Khusus ${jk.item.buka}–${jk.item.tutup}` };
+            return { status: getJadwalOtomatisStatus(), keterangan: 'Otomatis (Jadwal)' };
+        }
 
+        // Teks "kapan dibuka lagi" untuk anggota, dari jadwal khusus yang akan datang
+        function teksBukaBerikutnya() {
+            const now = new Date();
+            const nowKey = getLocalDateKey(now);
+            const nowMin = now.getHours() * 60 + now.getMinutes();
+            const next = jadwalKhusus
+                .filter(i => i.tanggal > nowKey || (i.tanggal === nowKey && menitDariJam(i.buka) > nowMin))
+                .sort((a, b) => (a.tanggal + a.buka).localeCompare(b.tanggal + b.buka))[0];
+            if (!next) return '(Di luar jadwal / ditutup Admin)';
+            return `Dibuka lagi: ${tglPanjang(next.tanggal)} pukul ${next.buka}.`;
+        }
+
+        async function loadServerStatusAdmin() {
+            try {
+                const st = await ambilStatusServer();
                 const info = document.getElementById('adminAbsenStatusInfo');
-                if (status === 'buka') {
-                    info.innerText = `Status Absen: DIBUKA (${keteranganMode})`;
+                if (st.status === 'buka') {
+                    info.innerText = `Status Absen: DIBUKA (${st.keterangan})`;
                     info.className = "text-center text-xs font-semibold text-emerald-600";
                 } else {
-                    info.innerText = `Status Absen: DITUTUP (${keteranganMode})`;
+                    info.innerText = `Status Absen: DITUTUP (${st.keterangan})`;
                     info.className = "text-center text-xs font-semibold text-rose-600";
                 }
-            } catch(e) {}
+                renderJadwalAdmin();
+            } catch (e) {}
+        }
+
+        window.adminKembaliOtomatis = async function() {
+            try {
+                await setDoc(doc(db, "pengaturan_osis", "status_server"), { manualOverride: false }, { merge: true });
+                await loadServerStatusAdmin();
+                refreshAdminData();
+                showPopup("Berhasil", "Status absen dikembalikan mengikuti jadwal (khusus/otomatis).", "success");
+            } catch (e) {
+                showPopup("Gagal", "Gagal mengubah status: " + e.message, "error");
+            }
+        }
+
+        function initFormJadwal() {
+            const t = document.getElementById('jadwalTanggal');
+            if (!t) return;
+            t.min = getLocalDateKey();
+            if (!t.value) t.value = getLocalDateKey();
+            const b = document.getElementById('jadwalBuka');
+            const u = document.getElementById('jadwalTutup');
+            if (!b.value) b.value = '13:50';
+            if (!u.value) u.value = '17:30';
+        }
+
+        function renderJadwalAdmin() {
+            const el = document.getElementById('jadwalList');
+            if (!el) return;
+            const hariIni = getLocalDateKey();
+            const now = new Date();
+            const nowMin = now.getHours() * 60 + now.getMinutes();
+            const items = jadwalKhusus.filter(i => i.tanggal >= hariIni)
+                .sort((a, b) => (a.tanggal + a.buka).localeCompare(b.tanggal + b.buka));
+            if (!items.length) {
+                el.innerHTML = '<p class="text-slate-400 text-center py-2">Belum ada jadwal khusus. Absen mengikuti jadwal otomatis.</p>';
+                return;
+            }
+            el.innerHTML = items.map(i => {
+                const berlangsung = i.tanggal === hariIni && nowMin >= menitDariJam(i.buka) && nowMin <= menitDariJam(i.tutup);
+                const tag = berlangsung
+                    ? '<span class="text-[9px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-semibold">Sedang berlangsung</span>'
+                    : (i.tanggal === hariIni ? '<span class="text-[9px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-semibold">Hari ini</span>' : '');
+                return `
+                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-900">${escHtml(tglPanjang(i.tanggal))} ${tag}</p>
+                        <p class="text-[11px] text-slate-600">🕒 ${escHtml(i.buka)} – ${escHtml(i.tutup)}${i.catatan ? ' · ' + escHtml(i.catatan) : ''}</p>
+                    </div>
+                    <button onclick="adminHapusJadwal('${escHtml(i.id)}')" class="shrink-0 text-[10px] bg-rose-600 text-white px-2.5 py-1.5 rounded-lg font-semibold">Hapus</button>
+                </div>`;
+            }).join('');
+        }
+
+        async function simpanJadwalKhusus(items) {
+            await setDoc(doc(db, "pengaturan_osis", "jadwal_absen"), { items, updated: Date.now() }, { merge: true });
+            jadwalKhusus = items;
+        }
+
+        window.adminTambahJadwal = async function() {
+            const tanggal = document.getElementById('jadwalTanggal').value;
+            const buka = document.getElementById('jadwalBuka').value;
+            const tutup = document.getElementById('jadwalTutup').value;
+            const catatan = document.getElementById('jadwalCatatan').value.trim();
+            const hariIni = getLocalDateKey();
+            const now = new Date();
+
+            if (!tanggal || !buka || !tutup) {
+                showPopup("Perhatian", "Lengkapi tanggal, jam buka, dan jam tutup.", "error");
+                return;
+            }
+            if (tanggal < hariIni) {
+                showPopup("Perhatian", "Tanggal tidak boleh sudah lewat.", "error");
+                return;
+            }
+            if (menitDariJam(tutup) <= menitDariJam(buka)) {
+                showPopup("Perhatian", "Jam tutup harus lebih besar dari jam buka.", "error");
+                return;
+            }
+            if (tanggal === hariIni && menitDariJam(tutup) <= now.getHours() * 60 + now.getMinutes()) {
+                showPopup("Perhatian", "Jam tutup hari ini sudah lewat.", "error");
+                return;
+            }
+
+            try {
+                await muatJadwalKhusus();
+                const tersisa = jadwalKhusus.filter(i => i.tanggal >= hariIni); // sekalian bersihkan jadwal lama
+                const tumpang = tersisa.find(i => i.tanggal === tanggal && menitDariJam(buka) < menitDariJam(i.tutup) && menitDariJam(tutup) > menitDariJam(i.buka));
+                if (tumpang) {
+                    showPopup("Jadwal Bertabrakan", `Jam itu bertabrakan dengan jadwal ${tumpang.buka}–${tumpang.tutup} di tanggal yang sama. Hapus dulu jadwal tersebut.`, "error");
+                    return;
+                }
+                const item = { id: 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tanggal, buka, tutup, catatan };
+                await simpanJadwalKhusus([...tersisa, item]);
+                document.getElementById('jadwalCatatan').value = '';
+                await loadServerStatusAdmin();
+                showPopup("Berhasil", `Absen akan dibuka ${tglPanjang(tanggal)} pukul ${buka}–${tutup}.`, "success");
+            } catch (e) {
+                showPopup("Gagal", "Gagal menyimpan jadwal: " + (e && e.message ? e.message : e), "error");
+            }
+        }
+
+        window.adminHapusJadwal = async function(id) {
+            if (!window.confirm("Hapus jadwal ini?")) return;
+            try {
+                await muatJadwalKhusus();
+                await simpanJadwalKhusus(jadwalKhusus.filter(i => i.id !== id));
+                await loadServerStatusAdmin();
+            } catch (e) {
+                showPopup("Gagal", "Gagal menghapus jadwal: " + (e && e.message ? e.message : e), "error");
+            }
         }
 
         window.adminResetData = async function() {
@@ -5683,7 +6774,7 @@ return a / b;`,aie=`
                     const data = docSnap.data() || {};
                     const matchById = docSnap.id.startsWith(`${todayKey}_`) || docSnap.id.startsWith(todayKey);
                     const matchByField = data.tanggalKey === todayKey;
-                    const matchByWaktu = typeof data.waktu === "string" && data.waktu.includes(todayIndoStr.split(',')[0]);
+                    const matchByWaktu = !data.tanggalKey && typeof data.waktu === "string" && data.waktu.includes(todayIndoStr.split(',')[0]);
 
                     if (matchById || matchByField || matchByWaktu) {
                         deletePromises.push(deleteDoc(doc(db, "absensi_osis_2026", docSnap.id)));
@@ -5696,11 +6787,11 @@ return a / b;`,aie=`
                 cacheHadirList = [];
                 cacheIzinList = [];
                 cacheSakitList = [];
-                cacheAlfaList = daftarAnggotaOSIS.map(m => ({ nama: m.nama }));
+                cacheAlfaList = [];
                 document.getElementById('statHadir').innerText = "0";
                 document.getElementById('statIzin').innerText = "0";
                 document.getElementById('statSakit').innerText = "0";
-                document.getElementById('statAlfa').innerText = String(daftarAnggotaOSIS.length);
+                document.getElementById('statAlfa').innerText = "0";
 
                 await refreshAdminData();
                 showPopup("Berhasil Reset", `Data absensi hari ini (${count} data) berhasil dihapus dari database.`, "success");
@@ -5753,19 +6844,9 @@ return a / b;`,aie=`
             }
 
             try {
-                const snap = await getDoc(doc(db, "pengaturan_osis", "status_server"));
-                let serverStatus = getJadwalOtomatisStatus();
-
-                if (snap.exists()) {
-                    const data = snap.data();
-                    const todayStr = new Date().toDateString();
-                    if (data.manualOverride && data.overrideTime === todayStr) {
-                        serverStatus = data.status;
-                    }
-                }
-
-                if (serverStatus === 'tutup') {
-                    showPopup("Absen Ditutup", "Absensi sedang ditutup (Diluar jadwal atau ditutup Admin).", "error");
+                const st = await ambilStatusServer();
+                if (st.status === 'tutup') {
+                    showPopup("Absen Ditutup", "Absensi sedang ditutup. " + teksBukaBerikutnya(), "error");
                     return;
                 }
             } catch(e) {}
@@ -5874,66 +6955,219 @@ return a / b;`,aie=`
             document.getElementById('fullCameraModal').classList.add('hidden');
             btn.disabled = false;
 
-            if (!navigator.geolocation) {
+            showPopup("Verifikasi GPS", "Wajah cocok! Sedang membaca lokasi, tunggu beberapa detik...", "info");
+
+            let lokasi;
+            try {
+                await lokasiSiap; // pastikan titik absen dari admin sudah termuat
+                lokasi = await bacaLokasiAkurat({
+                    targetAkurasi: 50, maxWait: 20000,
+                    onProgress: (b) => { document.getElementById('popupMessage').innerText = `Wajah cocok! Membaca GPS... akurasi ±${Math.round(b.accuracy)} m`; }
+                });
+            } catch (e) {
                 isScanningNow = false;
-                showPopup("Gagal", "GPS tidak didukung oleh perangkat ini.", "error");
+                showPopup("Gagal", pesanErrorGPS(e), "error");
                 return;
             }
 
-            showPopup("Verifikasi GPS", "Wajah cocok! Kamera ditutup, sedang memverifikasi GPS...", "info");
+            const userLat = lokasi.lat;
+            const userLng = lokasi.lng;
+            const akurasi = Math.round(lokasi.accuracy);
+            const distance = getDistanceFromLatLonInMeters(userLat, userLng, targetLat, targetLng);
 
-            navigator.geolocation.getCurrentPosition(async (position) => {
-                const userLat = position.coords.latitude;
-                const userLng = position.coords.longitude;
-                const distance = getDistanceFromLatLonInMeters(userLat, userLng, targetLat, targetLng);
+            if (akurasi > AKURASI_TERBURUK) {
+                isScanningNow = false;
+                showPopup("Sinyal GPS Lemah", `Akurasi GPS Anda hanya ±${akurasi} m. Pindah ke tempat terbuka, nyalakan Lokasi (akurasi tinggi), lalu coba lagi.`, "error");
+                return;
+            }
 
-                if (distance > MAX_RADIUS_METER) {
+            // Kelonggaran = akurasi perangkat (maks. MAX_TOLERANSI_AKURASI), supaya GPS yang meleset sedikit tidak menolak orang yang benar-benar ada di lokasi
+            const toleransi = Math.min(akurasi, MAX_TOLERANSI_AKURASI);
+            if (distance - toleransi > MAX_RADIUS_METER) {
+                isScanningNow = false;
+                showPopup("Gagal", `Verifikasi GPS tidak sesuai! Jarak Anda sekitar ${Math.round(distance)} m dari titik absen (maksimal ${MAX_RADIUS_METER} m, akurasi GPS ±${akurasi} m).`, "error");
+                return;
+            }
+
+            const nowText = new Date().toLocaleString('id-ID');
+
+            try {
+                const todayStr = getLocalDateKey();
+                const safeName = formatSafeName(currentUser.name);
+                const docId = `${todayStr}_${safeName}`;
+
+                const existingRef = doc(db, "absensi_osis_2026", docId);
+                const existingSnap = await getDoc(existingRef);
+                if (existingSnap.exists() && existingSnap.data().acc !== 'ditolak') {
                     isScanningNow = false;
-                    showPopup("Gagal", `Verifikasi GPS tidak sesuai! Jarak Anda ${Math.round(distance)} meter (maksimal ${MAX_RADIUS_METER} meter).`, "error");
+                    showPopup("Selesai", "Anda sudah tercatat absen hari ini.", "info");
                     return;
                 }
 
-                const nowText = new Date().toLocaleString('id-ID');
+                await setDoc(existingRef, {
+                    nama: currentUser.name,
+                    kelas: currentUser.kelas || "-",
+                    status: 'Hadir',
+                    tanggalKey: todayStr,
+                    waktu: nowText,
+                    timestamp: Date.now(),
+                    gpsLat: userLat,
+                    gpsLng: userLng,
+                    gpsAkurasi: akurasi,
+                    jarakMeter: Math.round(distance),
+                    skorWajah: Math.round(skor * 1000) / 1000,
+                    keterangan: `Wajah Valid | GPS Sesuai (${Math.round(distance)}m, ±${akurasi}m)`
+                });
 
-                try {
-                    const todayStr = getLocalDateKey();
-                    const safeName = formatSafeName(currentUser.name);
-                    const docId = `${todayStr}_${safeName}`;
-
-                    const existingRef = doc(db, "absensi_osis_2026", docId);
-                    const existingSnap = await getDoc(existingRef);
-                    if (existingSnap.exists() && existingSnap.data().acc !== 'ditolak') {
-                        isScanningNow = false;
-                        showPopup("Selesai", "Anda sudah tercatat absen hari ini.", "info");
-                        return;
-                    }
-
-                    await setDoc(existingRef, {
-                        nama: currentUser.name,
-                        kelas: currentUser.kelas || "-",
-                        status: 'Hadir',
-                        tanggalKey: todayStr,
-                        waktu: nowText,
-                        timestamp: Date.now(),
-                        gpsLat: userLat,
-                        gpsLng: userLng,
-                        jarakMeter: Math.round(distance),
-                        skorWajah: Math.round(skor * 1000) / 1000,
-                        keterangan: `Wajah Valid | GPS Sesuai (${Math.round(distance)}m)`
-                    });
-
-                    isScanningNow = false;
-                    showPopup("Berhasil", `Wajah & GPS sesuai (${Math.round(distance)}m). Absensi selesai!`, "success");
-                    loadMemberStats();
-                    cekStatusAbsenHariIni();
-                } catch (e) {
-                    isScanningNow = false;
-                    showPopup("Gagal", "Gagal menyimpan data absensi: " + (e && e.message ? e.message : String(e)), "error");
-                }
-            }, (error) => {
                 isScanningNow = false;
-                showPopup("Gagal", "Verifikasi GPS gagal: " + error.message, "error");
-            }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+                showPopup("Berhasil", `Wajah & GPS sesuai (${Math.round(distance)}m). Absensi selesai!`, "success");
+                loadMemberStats();
+                cekStatusAbsenHariIni();
+            } catch (e) {
+                isScanningNow = false;
+                showPopup("Gagal", "Gagal menyimpan data absensi: " + (e && e.message ? e.message : String(e)), "error");
+            }
+        }
+
+        // ===== KALENDER ABSENSI (KHUSUS ADMIN) =====
+        const NAMA_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        let kalBulan = new Date().getMonth();
+        let kalTahun = new Date().getFullYear();
+        let kalMap = {}; // { 'YYYY-MM-DD': { namaAnggota: dokumen } }
+
+        function pad2(n) { return String(n).padStart(2, '0'); }
+        function kunciKeTimestamp(key) { return new Date(key + 'T12:00:00').getTime(); }
+        function tglPanjang(key) {
+            if (!key) return '-';
+            const [y, m, d] = key.split('-').map(Number);
+            return new Date(y, m - 1, d).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        }
+        function kunciTanggalDoc(d, id) {
+            if (d.tanggalKey) return d.tanggalKey;
+            const m = /^(\d{4}-\d{2}-\d{2})_/.exec(id || '');
+            if (m) return m[1];
+            if (d.timestamp) return getLocalDateKey(new Date(d.timestamp));
+            return null;
+        }
+        function tercatat(r) { return !!r && r.acc !== 'ditolak'; }
+
+        // ===== ATURAN ALFA =====
+        // Hari absen = tanggal yang punya minimal 1 absensi sah (hari libur otomatis tidak dihitung).
+        // Alfa = pada hari absen yang sesinya sudah selesai, anggota tidak punya catatan (atau catatannya ditolak).
+        let hariAbsenSet = new Set();
+
+        async function sesiHariIniSelesai() {
+            const now = new Date();
+            try {
+                const snap = await getDoc(doc(db, "pengaturan_osis", "status_server"));
+                const d = snap.exists() ? snap.data() : null;
+                if (d && d.manualOverride && d.overrideTime === now.toDateString()) return d.status !== 'buka';
+            } catch (e) {}
+            await muatJadwalKhusus();
+            const menit = now.getHours() * 60 + now.getMinutes();
+            const khusus = jadwalKhusus.filter(i => i.tanggal === getLocalDateKey(now));
+            if (khusus.length) return menit > Math.max(...khusus.map(i => menitDariJam(i.tutup)));
+            if (now.getDay() === 0) return true;
+            return menit > (now.getDay() === 6 ? 15 * 60 : 17 * 60 + 30);   // sama dengan jadwal otomatis
+        }
+
+        async function hitungHariAbsen(records) {
+            const hariIni = getLocalDateKey();
+            const selesai = await sesiHariIniSelesai();
+            const hari = new Set();
+            records.forEach(d => {
+                const k = kunciTanggalDoc(d, d._id);
+                if (!k || !isValid(d) || !daftarAnggotaOSIS.some(m => m.nama === d.nama)) return;
+                if (k < hariIni || (k === hariIni && selesai)) hari.add(k);
+            });
+            return hari;
+        }
+
+        // daftar tanggal alfa milik satu anggota
+        function tanggalAlfa(nama, records, hari) {
+            const ada = new Set(records.filter(d => d.nama === nama && tercatat(d)).map(d => kunciTanggalDoc(d, d._id)));
+            return [...hari].filter(k => !ada.has(k));
+        }
+
+        window.kalGeser = function(n) {
+            kalBulan += n;
+            if (kalBulan < 0) { kalBulan = 11; kalTahun--; }
+            if (kalBulan > 11) { kalBulan = 0; kalTahun++; }
+            renderKalenderAdmin();
+        }
+
+        function renderKalenderAdmin() {
+            const grid = document.getElementById('kalGrid');
+            if (!grid) return;
+            kalMap = {};
+            allAttendanceCache.forEach((d) => {
+                const k = kunciTanggalDoc(d, d._id);
+                if (!k) return;
+                (kalMap[k] = kalMap[k] || {})[d.nama] = d;
+            });
+            document.getElementById('kalBulanLabel').innerText = `${NAMA_BULAN[kalBulan]} ${kalTahun}`;
+
+            const total = daftarAnggotaOSIS.length;
+            const hariIni = getLocalDateKey();
+            const offset = (new Date(kalTahun, kalBulan, 1).getDay() + 6) % 7; // minggu dimulai Senin
+            const jumlah = new Date(kalTahun, kalBulan + 1, 0).getDate();
+            const base = 'h-11 rounded-xl flex flex-col items-center justify-center border leading-none transition ';
+            let html = '';
+            for (let i = 0; i < offset; i++) html += '<div></div>';
+
+            for (let d = 1; d <= jumlah; d++) {
+                const key = `${kalTahun}-${pad2(kalBulan + 1)}-${pad2(d)}`;
+                const dow = new Date(kalTahun, kalBulan, d).getDay();
+                const rec = kalMap[key] || {};
+                const n = daftarAnggotaOSIS.filter(m => tercatat(rec[m.nama])).length;
+                const ring = key === hariIni ? ' ring-2 ring-slate-900' : '';
+                let cls, klik = true;
+                if (key > hariIni) { cls = 'bg-white text-slate-300 border-slate-100'; klik = false; }
+                else if (dow === 0 && n === 0) { cls = 'bg-slate-50 text-slate-300 border-slate-100'; klik = false; }
+                else if (n >= total) cls = 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200';
+                else if (n > 0) cls = 'bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200';
+                else cls = 'bg-rose-100 text-rose-700 border-rose-300 hover:bg-rose-200';
+                const kecil = (key > hariIni || (dow === 0 && n === 0)) ? '' : `<span class="text-[8px] font-semibold mt-0.5">${n}/${total}</span>`;
+                html += `<button type="button" ${klik ? `onclick="kalPilih('${key}')"` : 'disabled'} class="${base}${cls}${ring}"><span class="text-[11px] font-bold">${d}</span>${kecil}</button>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        window.kalPilih = function(key) {
+            const rec = kalMap[key] || {};
+            let h = 0, iz = 0, sk = 0, mn = 0, belum = 0;
+            const items = daftarAnggotaOSIS.map(m => ({ m, r: rec[m.nama] }));
+            items.forEach(({ r }) => {
+                if (!tercatat(r)) { belum++; return; }
+                if (r.acc === 'menunggu') { mn++; return; }
+                if (r.status === 'Hadir') h++; else if (r.status === 'Izin') iz++; else if (r.status === 'Sakit') sk++;
+            });
+            items.sort((a, b) => (tercatat(a.r) ? 1 : 0) - (tercatat(b.r) ? 1 : 0)); // yang belum absen di atas
+
+            const badge = (r) => {
+                if (!tercatat(r) && hariAbsenSet.has(key)) return `<span class="text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-full font-semibold">${r ? 'Alfa (Ditolak)' : 'Alfa'}</span>`;
+                if (!r) return '<span class="text-[10px] bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-semibold">Belum Absen</span>';
+                if (r.acc === 'ditolak') return '<span class="text-[10px] bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-semibold">Ditolak</span>';
+                if (r.acc === 'menunggu') return `<span class="text-[10px] bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full font-semibold">Menunggu ACC ${escHtml(r.status)}</span>`;
+                const w = { Hadir: 'bg-emerald-100 text-emerald-700', Izin: 'bg-blue-100 text-blue-700', Sakit: 'bg-amber-100 text-amber-700' }[r.status] || 'bg-slate-200 text-slate-600';
+                return `<span class="text-[10px] ${w} px-2 py-0.5 rounded-full font-semibold">${escHtml(r.status)}</span>`;
+            };
+            const baris = items.map(({ m, r }) => `
+                <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="font-semibold text-slate-800 truncate">${escHtml(m.nama)}</p>
+                        <div class="mt-0.5">${badge(r)}</div>
+                    </div>
+                    <button onclick="adminAbsenManual('${m.nama}','${key}')" class="shrink-0 text-[10px] ${tercatat(r) ? 'bg-slate-700' : 'bg-emerald-600'} text-white px-2.5 py-1.5 rounded-lg font-semibold">${tercatat(r) ? 'Ubah' : '✍️ Absen'}</button>
+                </div>`).join('');
+
+            document.getElementById('modalTitle').innerText = tglPanjang(key);
+            document.getElementById('modalContent').innerHTML = `
+                <div class="space-y-2">
+                    <p class="text-[11px] font-semibold text-slate-700">Hadir ${h} · Izin ${iz} · Sakit ${sk} · Menunggu ${mn} · <span class="text-rose-600">${hariAbsenSet.has(key) ? 'Alfa' : 'Belum'} ${belum}</span></p>
+                    <div class="max-h-72 overflow-y-auto space-y-1">${baris}</div>
+                </div>`;
+            document.getElementById('detailModal').classList.remove('hidden');
         }
 
         // --- PENGATURAN MODAL IZIN & SAKIT ---
@@ -6015,19 +7249,13 @@ return a / b;`,aie=`
             if (!ensureCurrentUser()) return;
 
             try {
-                const serverSnap = await getDoc(doc(db, "pengaturan_osis", "status_server"));
-                let serverStatus = getJadwalOtomatisStatus();
+                const st = await ambilStatusServer();
+                const serverStatus = st.status;
 
-                if (serverSnap.exists()) {
-                    const data = serverSnap.data();
-                    const todayStr = new Date().toDateString();
-                    if (data.manualOverride && data.overrideTime === todayStr) {
-                        serverStatus = data.status;
-                    }
-                }
-                
                 if (serverStatus === 'tutup') {
-                    document.getElementById('serverClosedWarning').classList.remove('hidden');
+                    const warn = document.getElementById('serverClosedWarning');
+                    warn.classList.remove('hidden');
+                    warn.innerText = '⚠️ Absensi sedang ditutup. ' + teksBukaBerikutnya();
                     document.getElementById('btnBukaKamera').disabled = true;
                     document.getElementById('btnBukaKamera').className = "w-full py-4 bg-slate-300 font-bold rounded-2xl text-sm text-slate-500 cursor-not-allowed";
                     return;
@@ -6037,6 +7265,15 @@ return a / b;`,aie=`
                 const docId = `${todayStr}_${formatSafeName(currentUser.name)}`;
                 const snap = await getDoc(doc(db, "absensi_osis_2026", docId));
                 
+                // absen sudah dibuka: pulihkan tombol (penting saat jadwal baru saja dibuka)
+                document.getElementById('serverClosedWarning').classList.add('hidden');
+                {
+                    const b = document.getElementById('btnBukaKamera');
+                    b.disabled = false;
+                    b.innerText = '📸 KLIK ABSEN (SCAN WAJAH)';
+                    b.className = "w-full py-4 bg-emerald-600 hover:bg-emerald-500 font-bold rounded-2xl transition shadow-lg shadow-emerald-900/20 text-sm text-white flex items-center justify-center gap-2";
+                }
+
                 const notice = document.getElementById('memberNotice');
                 if (notice) notice.classList.add('hidden');
                 if (snap.exists()) {
@@ -6065,12 +7302,14 @@ return a / b;`,aie=`
 
             try {
                 const querySnapshot = await getDocs(collection(db, "absensi_osis_2026"));
-                let hadir = 0, izin = 0, sakit = 0, alfa = 0;
+                let hadir = 0, izin = 0, sakit = 0;
+                const semua = [];
                 let userCounts = {};
                 daftarAnggotaOSIS.forEach(m => userCounts[m.nama] = 0);
 
                 querySnapshot.forEach((docSnap) => {
                     const data = docSnap.data();
+                    semua.push({ ...data, _id: docSnap.id });
                     if (data.status === 'Hadir' && isValid(data) && userCounts[data.nama] !== undefined) {
                         userCounts[data.nama]++;
                     }
@@ -6084,7 +7323,7 @@ return a / b;`,aie=`
                 document.getElementById('pHadir').innerText = hadir;
                 document.getElementById('pIzin').innerText = izin;
                 document.getElementById('pSakit').innerText = sakit;
-                document.getElementById('pAlfa').innerText = alfa;
+                document.getElementById('pAlfa').innerText = tanggalAlfa(currentUser.name, semua, await hitungHariAbsen(semua)).length;
 
                 renderLeaderboard(userCounts, 'memberLeaderboardList');
             } catch (e) {
@@ -6126,6 +7365,8 @@ return a / b;`,aie=`
         function badgeStatusHariIni(nama) {
             const t = todayMap[nama];
             const mk = (warna, teks) => `<span class="ml-1 text-[9px] ${warna} px-2 py-0.5 rounded-full font-semibold">${teks}</span>`;
+            const alfa = hariAbsenSet.has(getLocalDateKey());
+            if (!tercatat(t) && alfa) return mk('bg-rose-100 text-rose-700', t ? 'Alfa (Ditolak)' : 'Alfa');
             if (!t) return mk('bg-slate-200 text-slate-600', 'Belum Absen');
             if (t.acc === 'menunggu') return mk('bg-amber-100 text-amber-700', `Menunggu ACC ${t.status}`);
             if (t.acc === 'ditolak') return mk('bg-rose-100 text-rose-700', 'Ditolak');
@@ -6178,7 +7419,7 @@ return a / b;`,aie=`
                     <div>
                         <p class="font-bold text-slate-900">${escHtml(d.nama)} <span class="text-[10px] font-semibold text-amber-700">(${escHtml(d.status)})</span></p>
                         <p class="text-[11px] text-slate-600">${escHtml(d.keterangan || '-')}</p>
-                        <p class="text-[10px] text-slate-400">${escHtml(d.waktu || '')}</p>
+                        <p class="text-[10px] ${d.susulan ? 'text-violet-600 font-semibold' : 'text-slate-400'}">${d.susulan ? '📅 Susulan untuk ' + escHtml(tglPanjang(d.tanggalKey)) : escHtml(d.waktu || '')}</p>
                     </div>
                     <div class="flex gap-1">
                         <button onclick="adminAcc('${d._id}','${escHtml(d.nama)}')" class="text-[11px] bg-emerald-600 text-white px-3 py-1.5 rounded-xl font-semibold">✓ ACC</button>
@@ -6199,8 +7440,6 @@ return a / b;`,aie=`
                 let userCounts = {};
                 daftarAnggotaOSIS.forEach(m => userCounts[m.nama] = 0);
 
-                const absenHariIniNamaSet = new Set();
-
                 querySnapshot.forEach((docSnap) => {
                     const d = docSnap.data();
                     allAttendanceCache.push({ ...d, _id: docSnap.id });
@@ -6208,12 +7447,11 @@ return a / b;`,aie=`
 
                     const isToday = (d.tanggalKey === todayKey) ||
                                     docSnap.id.startsWith(`${todayKey}_`) ||
-                                    (typeof d.waktu === 'string' && d.waktu.includes(todayIndoDate));
+                                    (!d.tanggalKey && typeof d.waktu === 'string' && d.waktu.includes(todayIndoDate));
 
                     if (isToday) {
                         todayMap[d.nama] = { id: docSnap.id, status: d.status, acc: d.acc || 'disetujui' };
                         if (isValid(d)) {
-                            absenHariIniNamaSet.add(d.nama);
                             const item = { id: docSnap.id, nama: d.nama, status: d.status, ket: d.keterangan || '' };
                             if (d.status === 'Hadir') hadirList.push(item);
                             if (d.status === 'Izin') izinList.push(item);
@@ -6222,12 +7460,13 @@ return a / b;`,aie=`
                     }
                 });
 
+                hariAbsenSet = await hitungHariAbsen(allAttendanceCache);
                 let alfaList = [];
-                daftarAnggotaOSIS.forEach(m => {
-                    if (!absenHariIniNamaSet.has(m.nama)) {
-                        alfaList.push({ nama: m.nama });
-                    }
-                });
+                if (hariAbsenSet.has(todayKey)) {
+                    daftarAnggotaOSIS.forEach(m => {
+                        if (!tercatat(todayMap[m.nama])) alfaList.push({ nama: m.nama });
+                    });
+                }
 
                 cacheHadirList = hadirList;
                 cacheIzinList = izinList;
@@ -6241,6 +7480,7 @@ return a / b;`,aie=`
 
                 renderLeaderboard(userCounts, 'adminLeaderboardList');
                 renderPendingList();
+                renderKalenderAdmin();
 
                 // Status pendaftaran wajah tiap anggota
                 try {
@@ -6281,7 +7521,7 @@ return a / b;`,aie=`
         }
 
         window.adminTolak = async function(docId, nama) {
-            if (!window.confirm(`Tolak ACC absensi ${nama} hari ini? Anggota bisa absen/ajukan ulang.`)) return;
+            if (!window.confirm(`Tolak ACC absensi ${nama}? Anggota bisa absen/ajukan ulang.`)) return;
             try {
                 await setDoc(doc(db, "absensi_osis_2026", docId), {
                     acc: 'ditolak', catatanAdmin: 'Ditolak oleh admin', ditolakPada: Date.now()
@@ -6294,12 +7534,15 @@ return a / b;`,aie=`
             }
         }
 
-        window.adminAbsenManual = function(nama) {
+        window.adminAbsenManual = function(nama, tgl) {
             closeModal();
             manualTargetNama = nama;
             document.getElementById('manualNamaTarget').innerText = nama;
             document.getElementById('manualStatus').value = 'Hadir';
             document.getElementById('manualKet').value = '';
+            const tglEl = document.getElementById('manualTanggal');
+            tglEl.max = getLocalDateKey();
+            tglEl.value = tgl || getLocalDateKey();
             document.getElementById('manualModal').classList.remove('hidden');
         }
 
@@ -6312,13 +7555,19 @@ return a / b;`,aie=`
             const status = document.getElementById('manualStatus').value;
             const ket = document.getElementById('manualKet').value.trim();
             const matched = daftarAnggotaOSIS.find(m => m.nama === manualTargetNama);
-            const todayStr = getLocalDateKey();
+            const hariIni = getLocalDateKey();
+            const todayStr = document.getElementById('manualTanggal').value || hariIni;
+            if (todayStr > hariIni) {
+                showPopup("Perhatian", "Tanggal tidak boleh di masa depan.", "error");
+                return;
+            }
+            const adalahHariIni = todayStr === hariIni;
             const docId = `${todayStr}_${formatSafeName(manualTargetNama)}`;
             try {
                 const ref = doc(db, "absensi_osis_2026", docId);
                 const snap = await getDoc(ref);
                 if (snap.exists() && snap.data().acc !== 'ditolak') {
-                    const ok = window.confirm(`${manualTargetNama} sudah tercatat "${snap.data().status}" hari ini. Timpa dengan "${status}"?`);
+                    const ok = window.confirm(`${manualTargetNama} sudah tercatat "${snap.data().status}" pada ${tglPanjang(todayStr)}. Timpa dengan "${status}"?`);
                     if (!ok) return;
                 }
                 await setDoc(ref, {
@@ -6326,15 +7575,15 @@ return a / b;`,aie=`
                     kelas: matched ? matched.kelas : "-",
                     status: status,
                     tanggalKey: todayStr,
-                    waktu: new Date().toLocaleString('id-ID'),
-                    timestamp: Date.now(),
+                    waktu: adalahHariIni ? new Date().toLocaleString('id-ID') : `Absen manual untuk ${tglPanjang(todayStr)}`,
+                    timestamp: adalahHariIni ? Date.now() : kunciKeTimestamp(todayStr),
                     keterangan: "Absen manual oleh admin" + (ket ? ": " + ket : ""),
                     manual: true,
                     acc: 'disetujui'
                 });
                 tutupManualModal();
                 await refreshAdminData();
-                showPopup("Berhasil", `${manualTargetNama} dicatat ${status} (absen manual).`, "success");
+                showPopup("Berhasil", `${manualTargetNama} dicatat ${status} untuk ${adalahHariIni ? 'hari ini' : tglPanjang(todayStr)} (absen manual).`, "success");
             } catch (e) {
                 showPopup("Gagal", "Gagal menyimpan absen manual: " + e.message, "error");
             }
@@ -6413,24 +7662,30 @@ return a / b;`,aie=`
                 `).join("");
             }
 
+            const alfaKeys = tanggalAlfa(namaAnggota, allAttendanceCache, hariAbsenSet);
+            const alfaSejak = (hariKe) => { const batas = getLocalDateKey(new Date(now - hariKe * 86400000)); return alfaKeys.filter(k => k > batas).length; };
+            const aWeek = alfaSejak(7), aMonth = alfaSejak(30);
+
             document.getElementById('modalTitle').innerText = `Statistik: ${namaAnggota}`;
             document.getElementById('modalContent').innerHTML = `
                 <div class="space-y-3">
                     <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
                         <p class="font-bold text-slate-900 mb-2">📅 Statistik 1 Minggu</p>
-                        <div class="grid grid-cols-3 gap-1 text-center">
+                        <div class="grid grid-cols-4 gap-1 text-center">
                             <div class="bg-white p-2 rounded-xl border"><span class="block text-[9px] text-emerald-600 font-bold">Hadir</span><span class="font-bold text-sm text-slate-900">${hWeek}</span></div>
                             <div class="bg-white p-2 rounded-xl border"><span class="block text-[9px] text-blue-600 font-bold">Izin</span><span class="font-bold text-sm text-slate-900">${iWeek}</span></div>
                             <div class="bg-white p-2 rounded-xl border"><span class="block text-[9px] text-amber-600 font-bold">Sakit</span><span class="font-bold text-sm text-slate-900">${sWeek}</span></div>
+                            <div class="bg-white p-2 rounded-xl border"><span class="block text-[9px] text-rose-600 font-bold">Alfa</span><span class="font-bold text-sm text-slate-900">${aWeek}</span></div>
                         </div>
                     </div>
 
                     <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
                         <p class="font-bold text-slate-900 mb-2">📊 Statistik 1 Bulan</p>
-                        <div class="grid grid-cols-3 gap-1 text-center">
+                        <div class="grid grid-cols-4 gap-1 text-center">
                             <div class="bg-white p-2 rounded-xl border"><span class="block text-[9px] text-emerald-600 font-bold">Hadir</span><span class="font-bold text-sm text-slate-900">${hMonth}</span></div>
                             <div class="bg-white p-2 rounded-xl border"><span class="block text-[9px] text-blue-600 font-bold">Izin</span><span class="font-bold text-sm text-slate-900">${iMonth}</span></div>
                             <div class="bg-white p-2 rounded-xl border"><span class="block text-[9px] text-amber-600 font-bold">Sakit</span><span class="font-bold text-sm text-slate-900">${sMonth}</span></div>
+                            <div class="bg-white p-2 rounded-xl border"><span class="block text-[9px] text-rose-600 font-bold">Alfa</span><span class="font-bold text-sm text-slate-900">${aMonth}</span></div>
                         </div>
                     </div>
 
@@ -6488,6 +7743,16 @@ return a / b;`,aie=`
                 showPopup("Gagal", "Gagal mengubah sandi: " + e.message, "error");
             }
         }
+
+        // Segarkan status absen tiap 1 menit agar tombol terbuka/tertutup sendiri sesuai jadwal
+        setInterval(() => {
+            if (document.hidden || !ensureCurrentUser()) return;
+            if (currentUser.role === 'admin') {
+                if (!document.getElementById('adminPage').classList.contains('hidden')) loadServerStatusAdmin();
+            } else if (!document.getElementById('memberPage').classList.contains('hidden') && !isScanningNow) {
+                cekStatusAbsenHariIni();
+            }
+        }, 60000);
     </script>
 </body>
 </html>

@@ -6975,6 +6975,8 @@ return a / b;`,aie=`
         // Hari absen = tanggal yang punya minimal 1 absensi sah (hari libur otomatis tidak dihitung).
         // Alfa = pada hari absen yang sesinya sudah selesai, anggota tidak punya catatan (atau catatannya ditolak).
         let hariAbsenSet = new Set();
+        // Tanggal yang tidak dihitung Alfa (mis. absen terbuka karena kesalahan). Format YYYY-MM-DD
+        const TANGGAL_TIDAK_ALFA = new Set(['2026-11-18']);
 
         async function sesiHariIniSelesai() {
             const now = new Date();
@@ -6998,6 +7000,7 @@ return a / b;`,aie=`
             records.forEach(d => {
                 const k = kunciTanggalDoc(d, d._id);
                 if (!k || !isValid(d) || !daftarAnggotaOSIS.some(m => m.nama === d.nama)) return;
+                if (TANGGAL_TIDAK_ALFA.has(k)) return;
                 if (k < hariIni || (k === hariIni && selesai)) hari.add(k);
             });
             return hari;
